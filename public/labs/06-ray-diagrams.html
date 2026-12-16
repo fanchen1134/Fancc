@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>光的画图问题与作图套路 · 动态步进实验室 | 沪上物理贾老师</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 100%);
+      touch-action: manipulation;
+    }
+    .brand-badge { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); }
+    .tab-btn { transition: all 0.18s ease; }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32);
+    }
+    .bottom-nav-btn { transition: color 0.15s ease; }
+    .bottom-nav-btn.active { color: #2563eb; }
+    .bottom-nav-btn.active .nav-pill { background-color: #dbeafe; }
+    .pill-btn { transition: all 0.15s ease; }
+    .pill-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .safe-bottom { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-6">
+  <!-- 顶部导航栏 -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="brand-badge text-white pl-1 pr-2.5 sm:pr-3 py-1 rounded-full shadow-sm flex items-center gap-2 shrink-0">
+          <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover bg-white p-0.5 ring-2 ring-white/80 shrink-0" />
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">沪上物理贾老师</div>
+            <div class="text-[10px] text-sky-100 hidden sm:block">初中物理 · 光学作图专攻</div>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base lg:text-lg font-bold text-slate-900 truncate">光的画图问题 · 8大作图套路</h1>
+          <p class="text-[11px] text-slate-500 hidden lg:block truncate">反射与平面镜(1-4) → 折射与透镜(5-8) → 易错一问一答 → 10题全对通关</p>
+        </div>
+      </div>
+
+      <span id="mobile-stage-pill" class="md:hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+        1/4 反射作图
+      </span>
+
+      <nav class="hidden md:flex items-center gap-1.5 shrink-0" aria-label="教学模块切换">
+        <button type="button" data-tab="part1" class="tab-btn active px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          一、反射与平面镜(1-4)
+        </button>
+        <button type="button" data-tab="part2" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          二、折射与透镜(5-8)
+        </button>
+        <button type="button" data-tab="life" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          三、易错问答
+        </button>
+        <button type="button" data-tab="quiz" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          四、10题闯关
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体自适应容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 lg:px-5 py-3 sm:py-4 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+    <!-- 左侧/顶部：动态步进作图画布 -->
+    <section id="canvas-section" class="md:col-span-6 lg:col-span-7 flex flex-col gap-2.5 md:sticky md:top-16 z-20">
+      <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden relative">
+        <!-- 图例栏 -->
+        <div class="px-3 py-1.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div class="flex items-center gap-2.5 sm:gap-3 text-slate-300 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 bg-amber-400 rounded inline-block"></span>已知/入射光</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 bg-emerald-400 rounded inline-block"></span>作图/出射光</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 border-t-2 border-dashed border-sky-400 inline-block"></span>法线/虚像(虚线!)</span>
+          </div>
+          <button id="btn-pin-canvas" type="button" class="md:hidden shrink-0 px-2 py-0.5 rounded-md bg-slate-800 text-sky-300 border border-slate-700 font-semibold text-[11px]">
+            吸顶：关
+          </button>
+        </div>
+
+        <!-- 等比缩放光学画布 -->
+        <div id="canvas-container" class="canvas-stage relative w-full h-[245px] sm:h-[305px] md:h-[375px] lg:h-[450px]">
+          <canvas id="simCanvas" class="w-full h-full block"></canvas>
+          <div id="canvas-badge-hint" class="pointer-events-none select-none absolute top-2 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/75 text-[10px] sm:text-[11px] text-sky-300 border border-slate-700/70">
+            1. 补全反射光线 · 分步作图演示
+          </div>
+          <!-- 右下角贾老师个人徽章 -->
+          <div class="pointer-events-none select-none absolute bottom-2 right-2 flex items-center gap-1.5 bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 rounded-full pl-1 pr-2.5 py-0.5 shadow-lg">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover bg-white p-0.5 shrink-0" />
+            <div class="leading-tight">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-100">沪上物理贾老师</div>
+              <div class="text-[9px] text-sky-300 hidden sm:block">光学作图实验室</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部作图步进控制栏 -->
+        <div id="step-bar" class="px-2.5 sm:px-3.5 py-2 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="btn-step-prev" type="button" class="min-h-[38px] px-3 py-1 rounded-xl bg-slate-800 active:scale-95 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold">
+              ← 上一步
+            </button>
+            <button id="btn-step-next" type="button" class="min-h-[38px] px-3.5 py-1 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-500 text-white font-bold">
+              下一步作图 →
+            </button>
+            <button id="btn-step-all" type="button" class="min-h-[38px] px-3 py-1 rounded-xl bg-emerald-600 active:scale-95 hover:bg-emerald-500 text-white font-semibold">
+              一键成图
+            </button>
+          </div>
+          <span id="step-status" class="text-[11px] sm:text-xs font-bold text-amber-300">步骤 2 / 2（已完成）</span>
+        </div>
+      </div>
+
+      <!-- 实时作图规范检查单 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h1-lbl" class="text-[11px] text-slate-500 font-medium truncate">当前作图题型</div>
+          <div id="h1-val" class="mt-0.5 text-sm sm:text-base font-bold text-blue-600 truncate">1. 补全反射光线</div>
+          <div id="h1-sub" class="text-[11px] text-slate-500 truncate">必考基础作图</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h2-lbl" class="text-[11px] text-slate-500 font-medium truncate">起手第一步</div>
+          <div id="h2-val" class="mt-0.5 text-sm sm:text-base font-bold text-rose-600 truncate">先画法线！</div>
+          <div id="h2-sub" class="text-[11px] text-slate-500 truncate">虚线 + 垂直符号</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h3-lbl" class="text-[11px] text-slate-500 font-medium truncate">实线 / 虚线规范</div>
+          <div id="h3-val" class="mt-0.5 text-sm sm:text-base font-bold text-emerald-600 truncate">光线实、法线虚</div>
+          <div id="h3-sub" class="text-[11px] text-slate-500 truncate">标清光线箭头</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h4-lbl" class="text-[11px] text-slate-500 font-medium truncate">扣分红线</div>
+          <div id="h4-val" class="mt-0.5 text-sm sm:text-base font-bold text-amber-600 truncate">别忘标角度</div>
+          <div id="h4-sub" class="text-[11px] text-slate-500 truncate">反射角 = 60°</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧/下方：教学交互面板 -->
+    <aside class="md:col-span-6 lg:col-span-5 flex flex-col gap-3">
+      <!-- ================= 模块 1：反射与平面镜作图（题型 1-4） ================= -->
+      <div id="panel-part1" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">一、反射与平面镜作图（1~4）</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">步进演示</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-p1="m1" class="p1-btn pill-btn active min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            1. 补全反射光线
+          </button>
+          <button type="button" data-p1="m2" class="p1-btn pill-btn min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            2. 补全镜子(照井)
+          </button>
+          <button type="button" data-p1="m3" class="p1-btn pill-btn min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            3. 画出平面镜的像
+          </button>
+          <button type="button" data-p1="m4" class="p1-btn pill-btn min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            4. 牙医看牙齿背面
+          </button>
+        </div>
+
+        <!-- 题型 1 子图切换（水面 30° vs 垂直双镜 40°） -->
+        <div id="m1-sub-box" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-700">切换原题示例：</span>
+          <div class="flex gap-1.5">
+            <button type="button" data-m1sub="water" class="m1sub-btn pill-btn active px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">水面 30°</button>
+            <button type="button" data-m1sub="corner" class="m1sub-btn pill-btn px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">垂直双镜 40°</button>
+          </div>
+        </div>
+
+        <!-- 口诀卡片 -->
+        <div id="p1-rule-card" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed space-y-1">
+          <div class="font-bold text-rose-700">核心口诀：先画法线！！！</div>
+          <div>1. 过入射点作垂直于反射面的虚线（法线），标垂直符号；</div>
+          <div>2. 按“反射角 = 入射角”画出反射光线（实线 + 箭头），并标出反射角 60°！</div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 2：折射与透镜作图（题型 5-8） ================= -->
+      <div id="panel-part2" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">二、折射与透镜作图（5~8）</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">高频压轴</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-p2="m5" class="p2-btn pill-btn active min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            5. 补全折射光线
+          </button>
+          <button type="button" data-p2="m6" class="p2-btn pill-btn min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            6. 画看的折射虚像
+          </button>
+          <button type="button" data-p2="m7" class="p2-btn pill-btn min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            7. 凸透镜三条光线
+          </button>
+          <button type="button" data-p2="m8" class="p2-btn pill-btn min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            8. 凹透镜三条光线
+          </button>
+        </div>
+
+        <!-- 题型 5/6 子模式切换 -->
+        <div id="p2-sub-box" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <span id="p2-sub-lbl" class="text-xs font-bold text-slate-700">切换介质方向：</span>
+          <div class="flex gap-1.5">
+            <button id="btn-p2-a" type="button" class="p2sub-btn pill-btn active px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">水 → 空气</button>
+            <button id="btn-p2-b" type="button" class="p2sub-btn pill-btn px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">空气 → 水</button>
+          </div>
+        </div>
+
+        <div id="p2-rule-card" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950 leading-relaxed space-y-1">
+          <div class="font-bold text-rose-700">核心口诀：先画法线，空气角大！</div>
+          <div>光从水斜射入空气时，空气一侧的折射角更大（远离法线）；从空气斜射入水时，水中折射角更小（靠近法线）。</div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 3：生活作图易错一问一答 ================= -->
+      <div id="panel-life" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">三、作图避坑 · 一问一答</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">避开丢分坑</span>
+        </div>
+
+        <div id="life-tabs" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" data-life="0" class="life-btn pill-btn active min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">1. 虚像用虚线</button>
+          <button type="button" data-life="1" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">2. 牙医看牙顺序</button>
+          <button type="button" data-life="2" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">3. 空气角大</button>
+          <button type="button" data-life="3" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">4. 看鸟与叉鱼</button>
+          <button type="button" data-life="4" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">5. 眼睛不发光</button>
+          <button type="button" data-life="5" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">6. 凹透镜虚焦点</button>
+        </div>
+
+        <div id="life-model-tag" class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl">
+          对应作图套路：题型 3 平面镜成像
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-9 h-9 rounded-full bg-white p-0.5 border border-blue-200 shrink-0" />
+            <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div class="font-bold text-blue-700 text-[11px] mb-1">贾老师提问（轻点下方选项作答）：</div>
+              <span id="life-q-text"></span>
+            </div>
+          </div>
+
+          <div id="life-opts" class="grid grid-cols-1 gap-2"></div>
+
+          <div id="life-reply" class="hidden p-3 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div id="life-reply-title" class="font-bold mb-1"></div>
+            <p id="life-reply-text" class="text-slate-700"></p>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center gap-2">
+          <span id="life-step-indicator" class="text-xs text-slate-500 font-medium">实例 1 / 6</span>
+          <button id="btn-life-next-q" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 active:scale-[0.98] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">
+            下一个避坑实例 →
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 模块 4：10题闯关（交卷前不给答案，错题自适应重练至全对） ================= -->
+      <div id="panel-quiz" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-slate-900">四、10题闯关</h2>
+            <span id="quiz-round-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">第 1 轮</span>
+          </div>
+          <span id="quiz-status-badge" class="text-xs font-bold text-amber-600 shrink-0">已答 0 / 10</span>
+        </div>
+
+        <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div id="quiz-tag" class="text-[11px] font-bold text-blue-600 mb-1">考点</div>
+          <p id="quiz-question" class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <div id="quiz-options" class="space-y-2"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-quiz-prev" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 active:scale-95 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">← 上题</button>
+          <button id="btn-quiz-submit" type="button" class="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-emerald-600 active:scale-[0.98] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+            交卷并统一批改
+          </button>
+          <button id="btn-quiz-next" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">下题 →</button>
+        </div>
+
+        <div id="quiz-warn" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-900 flex items-center justify-between gap-2">
+          <span id="quiz-warn-text"></span>
+          <button id="btn-quiz-force-submit" type="button" class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs">确认交卷</button>
+        </div>
+
+        <div id="quiz-result-box" class="hidden space-y-2.5">
+          <div id="quiz-summary-card" class="p-3.5 rounded-xl border space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div id="quiz-final-score" class="text-base font-bold"></div>
+              <span id="quiz-mastery-pill" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold shrink-0"></span>
+            </div>
+            <p id="quiz-weak-info" class="text-xs sm:text-sm leading-relaxed"></p>
+            <button id="btn-quiz-adaptive" type="button" class="w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 active:scale-[0.98] hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+              侧重错题知识点，重新生成 10 道强化题！
+            </button>
+          </div>
+
+          <div id="quiz-explain-card" class="p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="quiz-exp-status" class="font-bold text-sm"></span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 shrink-0">
+                <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full bg-white" />
+                沪上物理贾老师解析
+              </span>
+            </div>
+            <p id="quiz-exp-text" class="text-slate-700"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时讲解卡 -->
+      <div id="panel-note" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-blue-600 inline-block"></span>
+            <h3 class="text-sm font-bold text-slate-900">贾老师作图点拨</h3>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 pl-1 pr-2 py-0.5 rounded-full border border-blue-100">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full object-cover bg-white" />
+            <span>沪上物理贾老师</span>
+          </span>
+        </div>
+        <p id="note-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 手机端底部原生导航栏 -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom" aria-label="手机底部导航">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button type="button" data-tab="part1" class="bottom-nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">反射(1-4)</span>
+      </button>
+      <button type="button" data-tab="part2" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-7-9h14M7 7l10 10M17 7L7 17"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">折射透镜</span>
+      </button>
+      <button type="button" data-tab="life" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">易错问答</span>
+      </button>
+      <button type="button" data-tab="quiz" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">10题闯关</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvas-container');
+      const canvasSection = document.getElementById('canvas-section');
+
+      const VW = 700;
+      const VH = 420;
+
+      const sim = {
+        tab: 'part1',       // 'part1' | 'part2' | 'life' | 'quiz'
+        p1: 'm1',           // 'm1' | 'm2' | 'm3' | 'm4'
+        m1sub: 'water',     // 'water' | 'corner'
+        p2: 'm5',           // 'm5' | 'm6' | 'm7' | 'm8'
+        p2sub: 'a',         // 'a' | 'b'
+        step: 3,            // 当前分步演示进度（0..maxStep）
+        pinMobile: false,
+        cssW: 700,
+        cssH: 420,
+        dpr: 1,
+        t: 0,
+        lifeIdx: 0,
+        lifeChosen: null
+      };
+
+      const tabLabels = { part1: '1/4 反射作图', part2: '2/4 折射透镜', life: '3/4 易错问答', quiz: '4/4 10题闯关' };
+
+      const maxStepsMap = { m1: 2, m2: 2, m3: 2, m4: 3, m5: 2, m6: 2, m7: 3, m8: 3 };
+
+      const p1Rules = {
+        m1: '<div class="font-bold text-rose-700">核心口诀：先画法线！！！</div><div>1. 过入射点作垂直于反射面的虚线（法线），标垂直符号；</div><div>2. 按“反射角 = 入射角”画出反射光线（实线 + 箭头），垂直双镜经两次反射后平行原路返回！</div>',
+        m2: '<div class="font-bold text-rose-700">核心口诀：先画法线！！！</div><div>1. 先画入射光线与反射光线的<strong>角平分线</strong>，这就是法线（虚线）；</div><div>2. 过入射点作垂直于法线的平面镜，别忘在镜背面打斜线！</div>',
+        m3: '<div class="font-bold text-rose-700">核心口诀：注意成虚像！！！</div><div>1. 分别过 A、B 向镜面作垂线（虚线 + 垂直符号），在镜后等距找到 A\'、B\'；</div><div>2. 用<strong>虚线</strong>连接 A\'B\' 并标箭头（画成实线直接扣分！）</div>',
+        m4: '<div class="font-bold text-rose-700">核心口诀：先画虚像，再连接！！！</div><div>1. 先找牙齿关于平面镜的对称虚像（虚线 + 垂直符号）；</div><div>2. 连接“眼—虚像”交镜面于 O（镜后虚线、镜前实线，箭头指眼！）；</div><div>3. 连接“牙齿—O”画入射光线并标箭头！</div>'
+      };
+
+      const p2Rules = {
+        m5: '<div class="font-bold text-rose-700">核心口诀：先画法线，空气角大！</div><div>无论光从水射入空气，还是从空气射入水，永远是<strong>空气一侧的光线与法线夹角更大</strong>！</div>',
+        m6: '<div class="font-bold text-rose-700">核心口诀：虚像在上边！找到虚像直接连直线！</div><div>水下看小鸟、水上看小鱼都一样：虚像都在真实物体<strong>上方</strong>！连“眼—虚像”找界面点 O（虚像侧虚线），再连“实物—O”，注意眼睛不发光，箭头指向眼！</div>',
+        m7: '<div class="font-bold text-rose-700">凸透镜三条基础光线（会聚作用）：</div><div>① 过光心 O：传播方向不变；② 平行主光轴：折射过焦点 F；③ 过焦点 F：折射平行主光轴！</div>',
+        m8: '<div class="font-bold text-rose-700">凹透镜三条基础光线（发散作用）：</div><div>① 过光心 O：方向不变；② 平行主光轴：折射光<strong>反向延长线(虚线)过同侧虚焦点</strong>；③ 延长线过对侧虚焦点：折射平行主光轴！</div>'
+      };
+
+      // ========================
+      // 6 个作图避坑生活实例一问一答
+      // ========================
+      const lifeCases = [
+        {
+          name: '画平面镜中的像 AB → A\'B\'',
+          modelTag: '对应题型 3：画出平面镜的像（注意成虚像！）',
+          scene: 'm3',
+          q: '画物体 AB 在平面镜中所成的像 A\'B\' 时，以下哪一项是考场最容易被扣分的错误画法？',
+          opts: ['用虚线连接 A\'B\'', '用实线画出了像 A\'B\'，且没标垂直符号', '过 A、B 向镜面作垂线并取等距'],
+          ans: 1,
+          explain: '平面镜成的是虚像！辅助垂线、像 A\'B\' 都必须画成“虚线”，且一定要标上垂直符号！'
+        },
+        {
+          name: '牙医借助平面镜观察牙齿背面',
+          modelTag: '对应题型 4：先画虚像，再连接！',
+          scene: 'm4',
+          q: '已知“牙齿”和“牙医眼睛”的位置与平面镜，要画出牙医看到牙齿的光路图，最规范准确的第一步是？',
+          opts: ['凭感觉在镜面上随便点一个入射点 O', '先作出牙齿关于平面镜的对称虚像，再连接“眼—虚像”确定入射点 O！', '从眼睛向镜面画一条发出的光线'],
+          ans: 1,
+          explain: '贾老师铁律：先画虚像，再连接！连“眼—虚像”与镜面的交点才是唯一精确的入射点 O！'
+        },
+        {
+          name: '一束光从水中斜射入空气',
+          modelTag: '对应题型 5：先画法线，空气角大！',
+          scene: 'm5_a',
+          q: '水下射灯发出一束光斜射向水面进入空气中，画折射光线时应该？',
+          opts: ['折射光线靠近法线（空气角小）', '折射光线远离法线（空气角大！）', '传播方向不变'],
+          ans: 1,
+          explain: '记住“空气角大”四字真言！光从水进入空气，空气一侧的角度更大，因此折射光线远离法线！'
+        },
+        {
+          name: '水下潜水员看空中飞鸟 vs 渔民叉鱼',
+          modelTag: '对应题型 6：虚像都在上边！',
+          scene: 'm6_a',
+          q: '水下潜水员看空中的小鸟 S，以及岸上渔民看水中的小鱼，两人看到的虚像 S\' 分别在实际物体的哪一边？',
+          opts: ['都在实际物体的上方！', '看鸟在上方，看鱼在下方', '看鸟在下方，看鱼在上方'],
+          ans: 0,
+          explain: '超级好用的一句话：水上看水下、水下看水上，折射虚像全都在实际物体的“上边”！所以叉鱼要往看到位置的下方叉！'
+        },
+        {
+          name: '画“人眼看到水中鱼/空中鸟”时的箭头方向',
+          modelTag: '高频红线：眼睛不发光，箭头别反了！',
+          scene: 'm6_b',
+          q: '在画“岸上人眼 E 看到水中鱼 S 的虚像 S\'”的光路图时，光线上的箭头方向应该是？',
+          opts: ['从眼睛 E 指向水面，再指向鱼 S', '从鱼 S 指向水面入射点 O，再从 O 折射指向眼睛 E！', '画在虚像 S\' 到 O 的虚线上'],
+          ans: 1,
+          explain: '眼睛不发光！光线必须从真实物体（鱼）出发射向水面，再折射进入人眼；虚线（反向延长线）上绝对不能画箭头！'
+        },
+        {
+          name: '凹透镜三条基础光线的特殊入射',
+          modelTag: '对应题型 8：凹透镜三条基础光线',
+          scene: 'm8',
+          q: '一束光射向凹透镜，其延长线正好通过凹透镜另一侧的虚焦点 F，经过凹透镜折射后的光线将？',
+          opts: ['平行于主光轴射出', '直接穿过同侧虚焦点', '向主光轴偏折'],
+          ans: 0,
+          explain: '由光路可逆可知：平行于主光轴的光经凹透镜发散后反向延长过虚焦点；反过来，延长线指向对侧虚焦点的入射光，经凹透镜折射后必平行于主光轴！'
+        }
+      ];
+
+      // ========================
+      // 20 道作图综合闯关题库（5 大考点，错题自适应重生成 10 道题直至全对）
+      // ========================
+      const topicNames = {
+        ref: '反射光线与补全镜子',
+        mirror: '平面镜虚像与牙医光路',
+        refract: '折射光线(空气角大)',
+        vimg: '折射虚像(虚像在上边)',
+        lens: '凸/凹透镜三条特殊光线'
+      };
+
+      const questionBank = [
+        // ref
+        { id: 1, topic: 'ref', scene: 'm1_water', q: '一束光与水平水面成 30° 角斜射向水面，补全反射光线时第一步应先画什么？反射角是多少度？（ ）', opts: ['A. 先画反射光线；30°', 'B. 先画法线；60°', 'C. 先画折射光线；30°', 'D. 先画法线；30°'], ans: 1, exp: '先画法线！与水面夹角 30°，则入射角 = 90°-30° = 60°，反射角 = 入射角 = 60°！' },
+        { id: 2, topic: 'ref', scene: 'm1_corner', q: '两块平面镜互相垂直放置，一束光射向第一块镜面经两次反射后射出，则最终射出的光线与原入射光线的关系是（ ）', opts: ['A. 互相垂直', 'B. 互相平行且方向相反', 'C. 夹角为 40°', 'D. 夹角为 80°'], ans: 1, exp: '垂直双镜（自行车尾灯原理）：经两次反射后，出射光线与原入射光线严格平行且方向相反！' },
+        { id: 3, topic: 'ref', scene: 'm2', q: '阳光与水平面成 30° 角射来，要使光垂直射入竖直深井中，补全平面镜时第一步应（ ）', opts: ['A. 随便画一面 45° 镜子', 'B. 先画入射光线与反射光线的角平分线（法线），再画垂直于法线的镜面', 'C. 直接画水平镜面', 'D. 先画虚像'], ans: 1, exp: '补全镜子也是先画法线（两光线夹角 120° 的角平分线，即入射角 60°），再作法线的垂线即为镜面！' },
+        { id: 4, topic: 'ref', scene: 'm2', q: '上题中（阳光与水平面成 30° 射来，垂直射入井中），补全的平面镜与水平面的夹角应为（ ）', opts: ['A. 30°', 'B. 45°', 'C. 60°', 'D. 75°'], ans: 2, exp: '总夹角 = 90°+30° = 120°，入射角 60°，法线与水平成 30°，故平面镜与水平夹角 = 90°-30° = 60°！' },
+
+        // mirror
+        { id: 5, topic: 'mirror', scene: 'm3', q: '画出物体 AB 在平面镜 MN 中所成的像 A\'B\' 时，必须用“虚线”画的是（ ）', opts: ['A. 只有像 A\'B\'', 'B. 只有辅助垂线', 'C. 辅助垂线和像 A\'B\' 都必须用虚线', 'D. 都可以用实线'], ans: 2, exp: '平面镜成像作图规范：辅助线（物像连线）和虚像 A\'B\' 全部用虚线，且标垂直符号！' },
+        { id: 6, topic: 'mirror', scene: 'm4', q: '牙医借助平面镜观察牙齿背面，画光路图时最核心的作图步骤是（ ）', opts: ['A. 先画牙齿关于镜面的虚像，再连“眼—虚像”找入射点 O', 'B. 先从眼睛画一条线射向牙齿', 'C. 先画法线再猜入射点', 'D. 虚像画在镜面前方'], ans: 0, exp: '先画虚像，再连接！连“眼—虚像”交镜面于入射点 O，镜后虚线、镜前实线，最后连“牙齿—O”。' },
+        { id: 7, topic: 'mirror', scene: 'm4', q: '在“眼睛看到平面镜中像”的光路图中，镜面后方“入射点 O 到虚像”的那一段连线应该画成（ ）', opts: ['A. 带箭头的实线', 'B. 不带箭头的虚线', 'C. 带箭头的虚线', 'D. 不画出来'], ans: 1, exp: '镜后并没有真实光线，只是反射光线的反向延长线，必须画成不带箭头的虚线！' },
+        { id: 8, topic: 'mirror', scene: 'm3', q: '关于平面镜作图中的“对称性”，下列说法错误的是（ ）', opts: ['A. 像与物到镜面的距离相等', 'B. 像与物的连线垂直于镜面', 'C. 像与物大小相等', 'D. 像可以呈现在光屏上'], ans: 3, exp: '平面镜成的是正立、等大的虚像，不能呈现在光屏上！' },
+
+        // refract
+        { id: 9, topic: 'refract', scene: 'm5_a', q: '一束光从水中斜射入空气中，关于入射角和折射角的大小关系，核心口诀是（ ）', opts: ['A. 水中角大', 'B. 空气角大（折射光线远离法线）', 'C. 两角始终相等', 'D. 折射角恒为 90°'], ans: 1, exp: '光折射作图核心口诀：先画法线，空气角大！水中角小、空气角大。' },
+        { id: 10, topic: 'refract', scene: 'm5_b', q: '一束光从空气斜射入水中时，折射光线相对于入射光线将（ ）', opts: ['A. 偏向法线（水中折射角小于空气入射角）', 'B. 远离法线', 'C. 沿原方向直线传播', 'D. 全部反射回空气'], ans: 0, exp: '空气角大！从空气进入水，水中角更小，所以折射光线向法线靠拢。' },
+        { id: 11, topic: 'refract', scene: 'm5_b', q: '当光“垂直”从空气射向水面进入水中时，光的传播方向（ ）', opts: ['A. 偏向法线', 'B. 远离法线', 'C. 不改变（入射角 = 折射角 = 0°）', 'D. 反向返回'], ans: 2, exp: '垂直入射界面时，光沿直线继续传播，方向不发生偏折！' },
+        { id: 12, topic: 'refract', scene: 'm5_a', q: '光从玻璃斜射入空气中，画出折射光线时应使折射角（ ）入射角', opts: ['A. 小于', 'B. 大于（空气角大！）', 'C. 等于', 'D. 无法确定'], ans: 1, exp: '无论水还是玻璃，只要另一侧是空气，永远遵循“空气角大”！' },
+
+        // vimg
+        { id: 13, topic: 'vimg', scene: 'm6_a', q: '水下潜水员 E 观察空中的小鸟 S，看起来小鸟在 S\' 处。作图时，虚像 S\' 位于小鸟 S 的（ ）', opts: ['A. 上方（虚像在上边！）', 'B. 下方', 'C. 同一高度', 'D. 水面以下'], ans: 0, exp: '记住贾老师口诀：水上看水下、水下看水上，折射虚像全都在上边！' },
+        { id: 14, topic: 'vimg', scene: 'm6_a', q: '潜水员 E 看空中飞鸟 S 的光路图中，正确确定水面入射点 O 的方法是（ ）', opts: ['A. 直接连接真实小鸟 S 与眼睛 E', 'B. 直接连接虚像 S\' 与眼睛 E，交水面于 O！', 'C. 过 S 作水面的垂线', 'D. 过 E 作水面的垂线'], ans: 1, exp: '找到虚像直接连直线！连“眼睛 E — 虚像 S\'”交水面于 O（S\'到O画虚线），再连“S—O”标实线箭头！' },
+        { id: 15, topic: 'vimg', scene: 'm6_b', q: '站在岸边看清澈溪水里的鹅卵石，感觉池水比实际变浅了，这是因为（ ）', opts: ['A. 光的反射成虚像在下方', 'B. 光从水射入空气发生折射，虚像在真实石头上方', 'C. 光沿直线传播', 'D. 眼睛发出的光在水面偏折'], ans: 1, exp: '池底反射光从水进入空气远离法线，人眼逆着折射光线看过去，觉得虚像在真实鹅卵石上方，所以觉得水变浅了！' },
+        { id: 16, topic: 'vimg', scene: 'm6_a', q: '在画“潜水员 E 看到空中飞鸟 S”的光路图时，以下哪种画法绝对正确？（ ）', opts: ['A. 箭头从 E 指向 O 再指向 S', 'B. 箭头从 S 指向 O 再指向 E，且 O 到 S\' 画虚线', 'C. S\' 到 O 画实线带箭头', 'D. S 到 E 直接连一条直线'], ans: 1, exp: '光线由小鸟 S 发出射向水面 O，折射入眼 E（眼睛不发光！），O 到虚像 S\' 是反向延长线必须画虚线！' },
+
+        // lens
+        { id: 17, topic: 'lens', scene: 'm7', q: '关于凸透镜的三条特殊光线，下列画法错误的是（ ）', opts: ['A. 过光心的光线传播方向不变', 'B. 平行于主光轴的光线经凸透镜后过焦点', 'C. 过焦点的光线经凸透镜后平行于主光轴', 'D. 平行于主光轴的光线经凸透镜后远离主光轴发散'], ans: 3, exp: '凸透镜对光有会聚作用，平行于主光轴的光线经凸透镜折射后一定汇聚通过另一侧焦点 F！' },
+        { id: 18, topic: 'lens', scene: 'm8', q: '平行于主光轴的光线射向凹透镜，经凹透镜折射后的光线（ ）', opts: ['A. 通过另一侧实焦点', 'B. 向外发散，且其反向延长线（虚线）通过入射侧的虚焦点 F', 'C. 传播方向不变', 'D. 平行于主光轴继续前进'], ans: 1, exp: '凹透镜对光有发散作用，平行光射入后发散，折射光线的反向延长线必交于同侧虚焦点 F！' },
+        { id: 19, topic: 'lens', scene: 'm8', q: '关于凹透镜的三条特殊光线，射向凹透镜的光线若其延长线过另一侧虚焦点，则折射光线（ ）', opts: ['A. 平行于主光轴射出', 'B. 过光心不变', 'C. 反向射回', 'D. 会聚于焦点'], ans: 0, exp: '延长线指向对侧虚焦点的入射光，经凹透镜折射后平行于主光轴射出！' },
+        { id: 20, topic: 'lens', scene: 'm7', q: '无论凸透镜还是凹透镜，经过透镜“光心 O”的光线，其传播方向（ ）', opts: ['A. 向上偏折', 'B. 向下偏折', 'C. 保持不变', 'D. 平行主光轴'], ans: 2, exp: '过光心的光线在凸透镜和凹透镜中传播方向都保持不变！' }
+      ];
+
+      const quiz = { round: 1, items: [], answers: [], idx: 0, submitted: false, weakTopics: [] };
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function generateQuizRound(weakTopics = []) {
+        let picked = [];
+        if (weakTopics.length === 0) {
+          Object.keys(topicNames).forEach(tp => {
+            picked.push(...shuffle(questionBank.filter(q => q.topic === tp)).slice(0, 2));
+          });
+        } else {
+          const weakPool = shuffle(questionBank.filter(q => weakTopics.includes(q.topic)));
+          const otherPool = shuffle(questionBank.filter(q => !weakTopics.includes(q.topic)));
+          picked.push(...weakPool.slice(0, Math.min(7, weakPool.length)));
+          picked.push(...otherPool.slice(0, 10 - picked.length));
+          if (picked.length < 10) {
+            const rest = shuffle(questionBank.filter(q => !picked.includes(q)));
+            picked.push(...rest.slice(0, 10 - picked.length));
+          }
+        }
+        quiz.items = shuffle(picked).slice(0, 10);
+        quiz.answers = new Array(10).fill(null);
+        quiz.idx = 0;
+        quiz.submitted = false;
+        document.getElementById('quiz-warn').classList.add('hidden');
+      }
+
+      // ========================
+      // 通用光学作图绘图工具（基于 700 x 420 虚拟画布）
+      // ========================
+      function drawRay(x1, y1, x2, y2, color, width = 3.5, withArrow = true, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color;
+        ctx.lineWidth = width; ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([7, 6]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        if (withArrow && !dashed) {
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const h = 11;
+          ctx.beginPath();
+          ctx.moveTo(mx + h * 0.5 * Math.cos(ang), my + h * 0.5 * Math.sin(ang));
+          ctx.lineTo(mx - h * Math.cos(ang - 0.5), my - h * Math.sin(ang - 0.5));
+          ctx.lineTo(mx - h * Math.cos(ang + 0.5), my - h * Math.sin(ang + 0.5));
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBadge(x, y, text, color) {
+        ctx.save();
+        ctx.font = 'bold 12px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(text).width;
+        const bx = Math.max(tw / 2 + 10, Math.min(VW - tw / 2 - 10, x));
+        const by = Math.max(22, Math.min(VH - 22, y));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath(); ctx.roundRect(bx - tw / 2 - 6, by - 11, tw + 12, 22, 6); ctx.fill();
+        ctx.fillStyle = color;
+        ctx.fillText(text, bx, by);
+        ctx.restore();
+      }
+
+      function drawMirrorLine(x1, y1, x2, y2, hatchSide = 1) {
+        ctx.save();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+        const ux = dx / len, uy = dy / len;
+        const nx = -uy * hatchSide, ny = ux * hatchSide;
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        for (let d = 8; d < len - 4; d += 12) {
+          const px = x1 + ux * d, py = y1 + uy * d;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + nx * 10 - ux * 6, py + ny * 10 - uy * 6); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawRightAngle(ox, oy, u1x, u1y, u2x, u2y, sz = 12) {
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(ox + u1x * sz, oy + u1y * sz);
+        ctx.lineTo(ox + (u1x + u2x) * sz, oy + (u1y + u2y) * sz);
+        ctx.lineTo(ox + u2x * sz, oy + u2y * sz);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ========================
+      // 8 大作图题型精确步进绘制器
+      // ========================
+      function drawModel(key, step, sub = 'a') {
+        const cx = VW * 0.5, cy = VH * 0.52;
+
+        if (key === 'm1_water' || (key === 'm1' && sub === 'water')) {
+          // 1A: 水面 30° 入射
+          const Ox = 350, Oy = 250;
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.25)'; ctx.fillRect(90, Oy, 520, 120);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(90, Oy); ctx.lineTo(610, Oy); ctx.stroke();
+          // 已知入射光线（与水面成 30°）
+          const inRad = 30 * Math.PI / 180;
+          drawRay(Ox - 210 * Math.cos(inRad), Oy - 210 * Math.sin(inRad), Ox, Oy, '#fbbf24', 4, true);
+          drawBadge(Ox - 125, Oy - 22, '与水面夹角 30°', '#fbbf24');
+          if (step >= 1) {
+            drawRay(Ox, Oy + 75, Ox, Oy - 175, '#38bdf8', 2.2, false, true);
+            drawRightAngle(Ox, Oy, 1, 0, 0, -1, 13);
+            drawBadge(Ox, Oy - 188, '① 先画法线(虚线+垂直符号)', '#38bdf8');
+          }
+          if (step >= 2) {
+            drawRay(Ox, Oy, Ox + 210 * Math.cos(inRad), Oy - 210 * Math.sin(inRad), '#34d399', 4, true);
+            drawBadge(Ox + 66, Oy - 76, '② 反射角 = 60°', '#34d399');
+          }
+        } else if (key === 'm1_corner' || (key === 'm1' && sub === 'corner')) {
+          // 1B: 垂直双镜 40° 入射
+          const Ox = 255, Oy = 225;
+          const a = -52 * Math.PI / 180;
+          const ax = Ox + 190 * Math.cos(a), ay = Oy + 190 * Math.sin(a);
+          const bx = Ox + 190 * Math.cos(a + Math.PI / 2), by = Oy + 190 * Math.sin(a + Math.PI / 2);
+          drawMirrorLine(Ox, Oy, ax, ay, -1);
+          drawMirrorLine(Ox, Oy, bx, by, 1);
+          drawRightAngle(Ox, Oy, Math.cos(a), Math.sin(a), Math.cos(a + Math.PI / 2), Math.sin(a + Math.PI / 2), 14);
+          // 入射点 P1 在上方镜 OA 上
+          const p1x = Ox + 125 * Math.cos(a), p1y = Oy + 125 * Math.sin(a);
+          const inX = p1x + 150, inY = p1y - 28;
+          drawRay(inX, inY, p1x, p1y, '#fbbf24', 4, true);
+          drawBadge(p1x + 65, p1y - 34, '已知入射光(40°)', '#fbbf24');
+          // 法线 1
+          const n1x = Math.cos(a + Math.PI / 2), n1y = Math.sin(a + Math.PI / 2);
+          if (step >= 1) {
+            drawRay(p1x, p1y, p1x + n1x * 95, p1y + n1y * 95, '#38bdf8', 2, false, true);
+            drawBadge(p1x + 95, p1y + 40, '① 先画第一条法线', '#38bdf8');
+          }
+          if (step >= 2) {
+            // 反射到下方镜 OB 的 P2，再平行返回
+            const p2x = Ox + 108 * Math.cos(a + Math.PI / 2), p2y = Oy + 108 * Math.sin(a + Math.PI / 2);
+            drawRay(p1x, p1y, p2x, p2y, '#34d399', 4, true);
+            drawRay(p2x, p2y, p2x + Math.cos(a) * 90, p2y + Math.sin(a) * 90, '#38bdf8', 2, false, true);
+            drawRay(p2x, p2y, p2x + 150, p2y - 28, '#34d399', 4, true);
+            drawBadge(p2x + 115, p2y + 20, '② 二次反射平行返回！', '#34d399');
+          }
+        } else if (key === 'm2') {
+          // 2: 补全镜子（阳光 30° 垂直射入深井）
+          const Ox = 350, Oy = 165;
+          // 深井
+          ctx.fillStyle = '#334155'; ctx.fillRect(285, 225, 16, 155); ctx.fillRect(399, 225, 16, 155);
+          ctx.fillRect(220, 225, 65, 14); ctx.fillRect(415, 225, 65, 14);
+          ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('竖直深井', Ox, 368);
+          // 已知入射光（与水平成 30°）与目标反射光（竖直向下）
+          drawRay(Ox - 190 * Math.cos(Math.PI / 6), Oy - 190 * Math.sin(Math.PI / 6), Ox, Oy, '#fbbf24', 4, true);
+          drawRay(Ox, Oy, Ox, 345, '#34d399', 4, true);
+          drawBadge(Ox - 125, Oy - 26, '30° 入射', '#fbbf24');
+          if (step >= 1) {
+            // 法线：与竖直向下成 60°（指向左下）
+            const nAng = (90 + 60) * Math.PI / 180;
+            drawRay(Ox, Oy, Ox + 125 * Math.cos(nAng), Oy + 125 * Math.sin(nAng), '#38bdf8', 2.2, false, true);
+            drawBadge(Ox - 108, Oy + 74, '① 角平分线即法线(60°)', '#38bdf8');
+          }
+          if (step >= 2) {
+            // 平面镜垂直法线（与水平成 60°）
+            const mAng = 60 * Math.PI / 180;
+            drawMirrorLine(Ox - 70 * Math.cos(mAng), Oy - 70 * Math.sin(mAng), Ox + 70 * Math.cos(mAng), Oy + 70 * Math.sin(mAng), -1);
+            drawBadge(Ox + 115, Oy - 42, '② 画垂直法线的平面镜！', '#fde047');
+          }
+        } else if (key === 'm3') {
+          // 3: 画出平面镜的像 AB -> A'B'
+          const Mx = 350;
+          drawMirrorLine(Mx, 72, Mx, 348, -1);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('M', Mx, 58); ctx.fillText('N', Mx, 368);
+          // 物体 AB（在镜右侧）
+          const Ax = 495, Ay = 128, Bx = 435, By = 290;
+          drawRay(Ax, Ay, Bx, By, '#fbbf24', 4.5, true);
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 15px sans-serif';
+          ctx.fillText('A', Ax + 16, Ay); ctx.fillText('B', Bx + 16, By);
+          const A2x = 2 * Mx - Ax, B2x = 2 * Mx - Bx;
+          if (step >= 1) {
+            drawRay(Ax, Ay, A2x, Ay, '#38bdf8', 2, false, true);
+            drawRay(Bx, By, B2x, By, '#38bdf8', 2, false, true);
+            drawRightAngle(Mx, Ay, 1, 0, 0, 1, 12);
+            drawRightAngle(Mx, By, 1, 0, 0, -1, 12);
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(A2x, Ay, 4.5, 0, Math.PI * 2); ctx.arc(B2x, By, 4.5, 0, Math.PI * 2); ctx.fill();
+            drawBadge(Mx, 96, '① 作垂线、标直角、找等距点 A\'、B\'', '#38bdf8');
+          }
+          if (step >= 2) {
+            drawRay(A2x, Ay, B2x, By, '#34d399', 4, false, true);
+            // 虚像箭头（画在 B' 端）
+            const ang = Math.atan2(By - Ay, B2x - A2x);
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.moveTo(B2x, By);
+            ctx.lineTo(B2x - 13 * Math.cos(ang - 0.4), By - 13 * Math.sin(ang - 0.4));
+            ctx.lineTo(B2x - 13 * Math.cos(ang + 0.4), By - 13 * Math.sin(ang + 0.4));
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 15px sans-serif';
+            ctx.fillText("A'", A2x - 18, Ay); ctx.fillText("B'", B2x - 18, By);
+            drawBadge(A2x + 30, 336, '② 虚像必须画成虚线！', '#34d399');
+          }
+        } else if (key === 'm4') {
+          // 4: 牙医借助平面镜观察牙齿背面
+          const mx1 = 190, my1 = 290, mx2 = 530, my2 = 175;
+          drawMirrorLine(mx1, my1, mx2, my2, 1);
+          const eye = { x: 205, y: 118 }, tooth = { x: 385, y: 105 };
+          // 眼与牙齿
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(eye.x, eye.y, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(eye.x + 3, eye.y + 2, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('牙医的眼', eye.x, eye.y - 20);
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(tooth.x, tooth.y, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText('牙齿', tooth.x, tooth.y - 16);
+
+          // 精确求牙齿关于斜平面镜的对称点 toothImg
+          const dx = mx2 - mx1, dy = my2 - my1, L2 = dx * dx + dy * dy;
+          const proj = ((tooth.x - mx1) * dx + (tooth.y - my1) * dy) / L2;
+          const footX = mx1 + proj * dx, footY = my1 + proj * dy;
+          const img = { x: 2 * footX - tooth.x, y: 2 * footY - tooth.y };
+
+          // 求连线 eye -> img 与镜面的交点 O
+          const den = (eye.x - img.x) * (my1 - my2) - (eye.y - img.y) * (mx1 - mx2);
+          const tO = ((eye.x - mx1) * (my1 - my2) - (eye.y - my1) * (mx1 - mx2)) / den;
+          const Ox = eye.x + tO * (img.x - eye.x), Oy = eye.y + tO * (img.y - eye.y);
+
+          if (step >= 1) {
+            drawRay(tooth.x, tooth.y, img.x, img.y, '#38bdf8', 2, false, true);
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(img.x, img.y, 6, 0, Math.PI * 2); ctx.fill();
+            drawBadge(img.x + 64, img.y, '① 先找牙齿虚像', '#38bdf8');
+          }
+          if (step >= 2) {
+            drawRay(img.x, img.y, Ox, Oy, '#34d399', 2.4, false, true);
+            drawRay(Ox, Oy, eye.x, eye.y, '#34d399', 4, true, false);
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px sans-serif'; ctx.fillText('O', Ox - 14, Oy + 18);
+            drawBadge(245, 195, '② 连眼-虚像定 O(入眼实线)', '#34d399');
+          }
+          if (step >= 3) {
+            drawRay(tooth.x, tooth.y, Ox, Oy, '#fbbf24', 4, true, false);
+            drawBadge(455, 155, '③ 连牙齿-O 标入射箭头！', '#fbbf24');
+          }
+        } else if (key === 'm5' || key === 'm5_a' || key === 'm5_b') {
+          // 5: 补全折射光线（空气角大！）
+          const isW2A = key === 'm5_a' || (key === 'm5' && sub === 'a');
+          const Ox = 350, Oy = 215;
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.28)'; ctx.fillRect(90, Oy, 520, 155);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(90, Oy); ctx.lineTo(610, Oy); ctx.stroke();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText('空气（角大！）', 108, Oy - 18);
+          ctx.fillText('水（角小）', 108, Oy + 28);
+
+          if (isW2A) {
+            drawRay(Ox - 105, Oy + 135, Ox, Oy, '#fbbf24', 4, true);
+            if (step >= 1) {
+              drawRay(Ox, Oy + 145, Ox, Oy - 155, '#38bdf8', 2.2, false, true);
+              drawRightAngle(Ox, Oy, 1, 0, 0, -1, 13);
+              drawBadge(Ox, Oy - 168, '① 先画法线', '#38bdf8');
+            }
+            if (step >= 2) {
+              drawRay(Ox, Oy, Ox + 185, Oy - 105, '#34d399', 4, true);
+              drawBadge(Ox + 135, Oy - 120, '② 空气角大 → 远离法线！', '#34d399');
+            }
+          } else {
+            drawRay(Ox - 185, Oy - 105, Ox, Oy, '#fbbf24', 4, true);
+            if (step >= 1) {
+              drawRay(Ox, Oy + 145, Ox, Oy - 155, '#38bdf8', 2.2, false, true);
+              drawRightAngle(Ox, Oy, 1, 0, 0, -1, 13);
+              drawBadge(Ox, Oy - 168, '① 先画法线', '#38bdf8');
+            }
+            if (step >= 2) {
+              drawRay(Ox, Oy, Ox + 100, Oy + 135, '#34d399', 4, true);
+              drawBadge(Ox + 135, Oy + 125, '② 水中角小 → 靠近法线！', '#34d399');
+            }
+          }
+        } else if (key === 'm6' || key === 'm6_a' || key === 'm6_b') {
+          // 6: 画看的折射虚像（虚像在上边！）
+          const isDiver = key === 'm6_a' || (key === 'm6' && sub === 'a');
+          const wy = 225;
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.28)'; ctx.fillRect(80, wy, 540, 155);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(80, wy); ctx.lineTo(620, wy); ctx.stroke();
+
+          if (isDiver) {
+            // 原题：水下潜水员 E 看空中飞鸟 S，虚像 S' 在上方
+            const S = { x: 195, y: 145 }, S2 = { x: 215, y: 78 }, E = { x: 495, y: 335 };
+            // 连 E 与 S' 求交水面点 O
+            const tO = (wy - S2.y) / (E.y - S2.y);
+            const Ox = S2.x + tO * (E.x - S2.x);
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🕊️ 小鸟 S(实)', S.x - 40, S.y);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText("🕊️ 虚像 S'(上!)", S2.x - 10, S2.y - 16);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('🤿 潜水员眼 E', E.x + 30, E.y + 22);
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(S.x, S.y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(S2.x, S2.y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(E.x, E.y, 7, 0, Math.PI * 2); ctx.fill();
+
+            if (step >= 1) {
+              drawRay(S2.x, S2.y, Ox, wy, '#38bdf8', 2.4, false, true);
+              drawRay(Ox, wy, E.x, E.y, '#34d399', 4, true, false);
+              drawBadge(455, 255, '① 连 E-S\' 定 O(虚像侧虚线、入眼实线)', '#34d399');
+            }
+            if (step >= 2) {
+              drawRay(S.x, S.y, Ox, wy, '#fbbf24', 4, true, false);
+              drawBadge(245, 195, '② 连真实小鸟 S-O(箭头指眼！)', '#fbbf24');
+            }
+          } else {
+            // 岸上人眼看水底小鱼（虚像也在上方！）
+            const S = { x: 205, y: 342 }, S2 = { x: 205, y: 278 }, E = { x: 500, y: 98 };
+            const tO = (wy - S2.y) / (E.y - S2.y);
+            const Ox = S2.x + tO * (E.x - S2.x);
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🐟 真实鱼 S', S.x - 52, S.y + 4);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText("🐟 虚像 S'(上!)", S2.x - 56, S2.y);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText('👁️ 岸上人眼 E', E.x + 20, E.y - 18);
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(S.x, S.y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(S2.x, S2.y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(E.x, E.y, 7, 0, Math.PI * 2); ctx.fill();
+
+            if (step >= 1) {
+              drawRay(S2.x, S2.y, Ox, wy, '#38bdf8', 2.4, false, true);
+              drawRay(Ox, wy, E.x, E.y, '#34d399', 4, true, false);
+              drawBadge(455, 175, '① 连 E-S\' 定 O(虚像侧虚线)', '#34d399');
+            }
+            if (step >= 2) {
+              drawRay(S.x, S.y, Ox, wy, '#fbbf24', 4, true, false);
+              drawBadge(295, 325, '② 连真实鱼 S-O(箭头指眼)', '#fbbf24');
+            }
+          }
+        } else if (key === 'm7') {
+          // 7: 凸透镜三条基础光线
+          const Ox = 350, Oy = 215, F = 140;
+          // 主光轴
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(60, Oy); ctx.lineTo(640, Oy); ctx.stroke(); ctx.setLineDash([]);
+          // 凸透镜轮廓
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(Ox, Oy, 18, 125, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // 光心与焦点
+          [Ox - F, Ox, Ox + F].forEach((px, idx) => {
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(px, Oy, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(idx === 1 ? 'O' : 'F', px, Oy + 22);
+          });
+          if (step >= 1) {
+            // ① 过光心不变
+            drawRay(110, 125, Ox, Oy, '#fbbf24', 3.5, true);
+            drawRay(Ox, Oy, 590, 305, '#fbbf24', 3.5, true);
+            drawBadge(170, 108, '① 过光心 O 不变', '#fbbf24');
+          }
+          if (step >= 2) {
+            // ② 平行主光轴 → 过焦点 F
+            drawRay(110, 145, Ox, 145, '#34d399', 3.5, true);
+            drawRay(Ox, 145, 590, 145 + (240 / F) * 70, '#34d399', 3.5, true);
+            drawBadge(525, 290, '② 平行主光轴 → 过焦点', '#34d399');
+          }
+          if (step >= 3) {
+            // ③ 过焦点 → 平行主光轴
+            drawRay(110, 155, Ox, 215 + (F / (Ox - F - 110)) * 60, '#f472b6', 3.5, true);
+            const hitY = 215 + (F / (Ox - F - 110)) * 60;
+            drawRay(Ox, hitY, 590, hitY, '#f472b6', 3.5, true);
+            drawBadge(525, hitY - 18, '③ 过焦点 → 平行主光轴', '#f472b6');
+          }
+        } else if (key === 'm8') {
+          // 8: 凹透镜三条基础光线
+          const Ox = 350, Oy = 215, F = 140;
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(60, Oy); ctx.lineTo(640, Oy); ctx.stroke(); ctx.setLineDash([]);
+          // 凹透镜轮廓
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(Ox - 20, Oy - 120); ctx.lineTo(Ox + 20, Oy - 120);
+          ctx.quadraticCurveTo(Ox + 4, Oy, Ox + 20, Oy + 120);
+          ctx.lineTo(Ox - 20, Oy + 120);
+          ctx.quadraticCurveTo(Ox - 4, Oy, Ox - 20, Oy - 120);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          [Ox - F, Ox, Ox + F].forEach((px, idx) => {
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(px, Oy, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(idx === 1 ? 'O' : 'F(虚)', px, Oy + 22);
+          });
+          if (step >= 1) {
+            drawRay(110, 125, Ox, Oy, '#fbbf24', 3.5, true);
+            drawRay(Ox, Oy, 590, 305, '#fbbf24', 3.5, true);
+            drawBadge(170, 108, '① 过光心 O 不变', '#fbbf24');
+          }
+          if (step >= 2) {
+            // ② 平行主光轴 → 反向延长过同侧虚焦点
+            drawRay(110, 145, Ox, 145, '#34d399', 3.5, true);
+            drawRay(Ox - F, Oy, Ox, 145, '#34d399', 2, false, true);
+            drawRay(Ox, 145, 570, 145 - (220 / F) * 70, '#34d399', 3.5, true);
+            drawBadge(525, 76, '② 反向延长过同侧虚焦点', '#34d399');
+          }
+          if (step >= 3) {
+            // ③ 延长线过对侧虚焦点 → 平行主光轴
+            const yHit = 285;
+            const yStart = yHit + ((Ox - 110) / F) * (Oy - yHit) * -1; // 指向 (Ox+F, Oy)
+            // 从左侧点 (110, yS) 指向 (Ox+F, Oy)，在 x=Ox 处高度为 yHit=275
+            const yS = Oy + ((Ox + F - 110) / F) * (275 - Oy);
+            drawRay(110, Math.min(375, yS), Ox, 275, '#f472b6', 3.5, true);
+            drawRay(Ox, 275, Ox + F, Oy, '#f472b6', 2, false, true);
+            drawRay(Ox, 275, 590, 275, '#f472b6', 3.5, true);
+            drawBadge(515, 298, '③ 延长线过对侧虚焦点→平行', '#f472b6');
+          }
+        }
+      }
+
+      function updateHUD(l1, v1, s1, l2, v2, s2, l3, v3, s3, l4, v4, s4) {
+        document.getElementById('h1-lbl').textContent = l1; document.getElementById('h1-val').textContent = v1; document.getElementById('h1-sub').textContent = s1;
+        document.getElementById('h2-lbl').textContent = l2; document.getElementById('h2-val').textContent = v2; document.getElementById('h2-sub').textContent = s2;
+        document.getElementById('h3-lbl').textContent = l3; document.getElementById('h3-val').textContent = v3; document.getElementById('h3-sub').textContent = s3;
+        document.getElementById('h4-lbl').textContent = l4; document.getElementById('h4-val').textContent = v4; document.getElementById('h4-sub').textContent = s4;
+      }
+      function setNote(txt) { document.getElementById('note-text').textContent = txt; }
+
+      function activeModelKey() { return sim.tab === 'part1' ? sim.p1 : sim.p2; }
+
+      function syncStepUI() {
+        const isDrawTab = sim.tab === 'part1' || sim.tab === 'part2';
+        document.getElementById('step-bar').classList.toggle('hidden', !isDrawTab);
+        if (!isDrawTab) return;
+
+        const key = activeModelKey();
+        const maxS = maxStepsMap[key] || 2;
+        sim.step = Math.max(0, Math.min(maxS, sim.step));
+        document.getElementById('step-status').textContent = sim.step === 0
+          ? `步骤 0 / ${maxS}（原始题干）`
+          : (sim.step === maxS ? `步骤 ${sim.step} / ${maxS}（作图完成！）` : `步骤 ${sim.step} / ${maxS}`);
+
+        const titles = {
+          m1: ['1. 补全反射光线', '先画法线！', '光线实、法线虚', '别忘标 60°'],
+          m2: ['2. 补全镜子(照井)', '先画角平分线', '法线虚、镜面实', '镜背打斜线'],
+          m3: ['3. 平面镜的像', '作垂线找等距', '虚像画虚线！', '标垂直符号'],
+          m4: ['4. 牙医看牙齿', '先画虚像！', '镜后虚、镜前实', '箭头指向眼'],
+          m5: ['5. 补全折射光线', '先画法线！', '空气角大！', '水小空气大'],
+          m6: ['6. 看的折射虚像', '虚像在上边！', '直接连眼-虚像', '箭头别画反'],
+          m7: ['7. 凸透镜三条光', '会聚作用', '平行→过焦点', '过光心不变'],
+          m8: ['8. 凹透镜三条光', '发散作用', '反向延长虚线', '虚焦点在同侧']
+        }[key];
+        document.getElementById('canvas-badge-hint').textContent = `${titles[0]} · 分步作图演示`;
+        updateHUD('当前作图题型', titles[0], '点击画布下方步进', '起手第一步', titles[1], '作图灵魂', '实线/虚线规范', titles[2], '严防细节扣分', '扣分红线', titles[3], '考场零失误');
+        setNote(`点击画布下方“上一步 / 下一步作图”可以像黑板板书一样逐笔演示【${titles[0]}】：记住核心秘诀“${titles[1]}”与“${titles[2]}”！`);
+      }
+
+      // ========================
+      // 生活问答与 10 题闯关 UI
+      // ========================
+      function renderLifeUI() {
+        const lc = lifeCases[sim.lifeIdx];
+        document.querySelectorAll('.life-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.life, 10) === sim.lifeIdx));
+        document.getElementById('life-model-tag').textContent = lc.modelTag;
+        document.getElementById('life-q-text').textContent = lc.q;
+        document.getElementById('life-step-indicator').textContent = `实例 ${sim.lifeIdx + 1} / ${lifeCases.length}`;
+        document.getElementById('canvas-badge-hint').textContent = `作图避坑 ${sim.lifeIdx + 1}：${lc.name}`;
+
+        const wrap = document.getElementById('life-opts');
+        wrap.innerHTML = '';
+        lc.opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          let cls = 'w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all active:scale-[0.99] ';
+          if (sim.lifeChosen === null) cls += 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-800';
+          else if (i === lc.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800';
+          else if (i === sim.lifeChosen) cls += 'bg-rose-50 border-rose-400 text-rose-700';
+          else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          btn.className = cls;
+          btn.addEventListener('click', () => { sim.lifeChosen = i; renderLifeUI(); });
+          wrap.appendChild(btn);
+        });
+
+        const rep = document.getElementById('life-reply');
+        if (sim.lifeChosen !== null) {
+          rep.classList.remove('hidden');
+          const ok = sim.lifeChosen === lc.ans;
+          rep.className = ok ? 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-xs sm:text-sm leading-relaxed' : 'p-3 rounded-xl border border-rose-200 bg-rose-50 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('life-reply-title').textContent = ok ? '答对啦！作图零扣分！' : '差一点掉坑啦，看贾老师解析：';
+          document.getElementById('life-reply-title').className = ok ? 'font-bold text-emerald-700 mb-1' : 'font-bold text-rose-700 mb-1';
+          document.getElementById('life-reply-text').textContent = lc.explain;
+        } else {
+          rep.classList.add('hidden');
+        }
+        updateHUD('易错实例', lc.name, '考场高频丢分点', '四大口诀', '先画法线/虚像', '空气角大/虚像在上', '箭头规范', '眼睛不发光', '虚线不画箭头', '当前状态', sim.lifeChosen === null ? '等待作答' : '已揭晓标准图', '点击下一例');
+        setNote('光学作图满分四句口诀：① 反射补镜先画法线；② 平面镜成像虚像虚线、牙医看牙先画虚像再连线；③ 折射空气角大；④ 看鱼看鸟虚像都在上边！');
+      }
+
+      function renderQuizUI() {
+        const q = quiz.items[quiz.idx];
+        const answered = quiz.answers.filter(a => a !== null).length;
+        document.getElementById('quiz-round-badge').textContent = quiz.round === 1 ? '第 1 轮（全考点）' : `第 ${quiz.round} 轮（错题强化）`;
+        document.getElementById('quiz-status-badge').textContent = quiz.submitted ? '已统一批改' : `已答 ${answered} / 10`;
+        document.getElementById('quiz-tag').textContent = `第 ${quiz.idx + 1} 题 · 考点：${topicNames[q.topic]}`;
+        document.getElementById('quiz-question').textContent = q.q;
+        document.getElementById('canvas-badge-hint').textContent = `闯关第 ${quiz.idx + 1} / 10 题（${quiz.submitted ? '已显示标准作图' : '交卷后揭晓作图'}）`;
+
+        const nav = document.getElementById('quiz-nav-grid');
+        nav.innerHTML = '';
+        quiz.items.forEach((it, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${i + 1}`;
+          const a = quiz.answers[i];
+          let cls = 'min-h-[36px] py-1.5 rounded-lg text-xs font-bold border active:scale-95 ';
+          if (i === quiz.idx) cls += 'bg-blue-600 text-white border-blue-600 shadow-sm';
+          else if (!quiz.submitted) cls += a !== null ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-slate-100 text-slate-600 border-slate-200';
+          else cls += a === it.ans ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-rose-100 text-rose-700 border-rose-300';
+          b.className = cls;
+          b.addEventListener('click', () => { quiz.idx = i; renderQuizUI(); });
+          nav.appendChild(b);
+        });
+
+        const optWrap = document.getElementById('quiz-options');
+        optWrap.innerHTML = '';
+        const chosen = quiz.answers[quiz.idx];
+        q.opts.forEach((txt, oi) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = txt;
+          let cls = 'w-full min-h-[46px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all active:scale-[0.99] ';
+          if (!quiz.submitted) {
+            cls += chosen === oi ? 'bg-blue-50 border-blue-500 text-blue-800 font-bold ring-1 ring-blue-400' : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-800';
+          } else {
+            if (oi === q.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold';
+            else if (oi === chosen && chosen !== q.ans) cls += 'bg-rose-50 border-rose-400 text-rose-700 line-through';
+            else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            if (quiz.submitted) return;
+            quiz.answers[quiz.idx] = oi;
+            document.getElementById('quiz-warn').classList.add('hidden');
+            renderQuizUI();
+          });
+          optWrap.appendChild(btn);
+        });
+
+        document.getElementById('btn-quiz-submit').classList.toggle('hidden', quiz.submitted);
+        document.getElementById('quiz-result-box').classList.toggle('hidden', !quiz.submitted);
+
+        if (quiz.submitted) {
+          const okCount = quiz.items.reduce((acc, it, i) => acc + (quiz.answers[i] === it.ans ? 1 : 0), 0);
+          const wrongSet = new Set();
+          quiz.items.forEach((it, i) => { if (quiz.answers[i] !== it.ans) wrongSet.add(it.topic); });
+          quiz.weakTopics = Array.from(wrongSet);
+
+          const sumCard = document.getElementById('quiz-summary-card');
+          const scoreEl = document.getElementById('quiz-final-score');
+          const pillEl = document.getElementById('quiz-mastery-pill');
+          const weakEl = document.getElementById('quiz-weak-info');
+          const adaptBtn = document.getElementById('btn-quiz-adaptive');
+
+          scoreEl.textContent = `本轮得分：${okCount * 10} / 100 分（对 ${okCount} 题）`;
+          if (okCount === 10) {
+            sumCard.className = 'p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-emerald-800';
+            pillEl.textContent = '10/10 全对通关！';
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-600 text-white shrink-0';
+            weakEl.textContent = '太棒了！你已经彻底攻克了初中物理全部 8 大光学作图题型！';
+            weakEl.className = 'text-xs sm:text-sm text-emerald-800 leading-relaxed';
+            adaptBtn.textContent = '再刷一套新题巩固手感';
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          } else {
+            const weakStr = quiz.weakTopics.map(k => topicNames[k]).join('、');
+            sumCard.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-rose-800';
+            pillEl.textContent = `错 ${10 - okCount} 题 · 需强化`;
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white shrink-0';
+            weakEl.textContent = `薄弱知识点诊断：${weakStr}。点击下方按钮，系统将侧重这些错题知识点重新生成 10 道题，直到全对为止！`;
+            weakEl.className = 'text-xs sm:text-sm text-rose-900 leading-relaxed';
+            adaptBtn.textContent = `侧重错题知识点，重新生成 10 道题（第 ${quiz.round + 1} 轮）`;
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          }
+
+          const isCurOk = chosen === q.ans;
+          const expCard = document.getElementById('quiz-explain-card');
+          expCard.className = isCurOk ? 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs sm:text-sm leading-relaxed' : 'p-3.5 rounded-xl border border-rose-200 bg-rose-50/80 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('quiz-exp-status').textContent = isCurOk ? '本题回答正确！' : `本题答错（正确答案：${['A', 'B', 'C', 'D'][q.ans]}）`;
+          document.getElementById('quiz-exp-status').className = isCurOk ? 'font-bold text-sm text-emerald-700' : 'font-bold text-sm text-rose-700';
+          document.getElementById('quiz-exp-text').textContent = q.exp;
+        }
+        updateHUD('当前题号', `第 ${quiz.idx + 1} / 10 题`, `第 ${quiz.round} 轮测试`, '本题考点', topicNames[q.topic], '8大作图综合', '批改方式', quiz.submitted ? '已统一批改' : '交卷后统一解析', '交卷前不剧透', '通关目标', '10 / 10 全对', '错题自适应重练');
+      }
+
+      // ========================
+      // 事件绑定与标签切换
+      // ========================
+      function switchTab(t) {
+        sim.tab = t; sim.t = 0;
+        document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+        document.getElementById('mobile-stage-pill').textContent = tabLabels[t] || '';
+        ['part1', 'part2', 'life', 'quiz'].forEach(k => document.getElementById(`panel-${k}`).classList.toggle('hidden', k !== t));
+        document.getElementById('panel-note').classList.toggle('hidden', t === 'quiz');
+        if (t === 'part1' || t === 'part2') {
+          sim.step = maxStepsMap[activeModelKey()] || 2;
+          syncStepUI();
+        } else if (t === 'life') {
+          syncStepUI();
+          renderLifeUI();
+        } else if (t === 'quiz') {
+          syncStepUI();
+          if (quiz.items.length === 0) generateQuizRound([]);
+          renderQuizUI();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      document.getElementById('btn-step-prev').addEventListener('click', () => { sim.step--; syncStepUI(); });
+      document.getElementById('btn-step-next').addEventListener('click', () => { sim.step++; syncStepUI(); });
+      document.getElementById('btn-step-all').addEventListener('click', () => { sim.step = maxStepsMap[activeModelKey()] || 3; syncStepUI(); });
+
+      document.getElementById('btn-pin-canvas').addEventListener('click', () => {
+        sim.pinMobile = !sim.pinMobile;
+        const btn = document.getElementById('btn-pin-canvas');
+        btn.textContent = sim.pinMobile ? '吸顶：开' : '吸顶：关';
+        btn.classList.toggle('bg-blue-600', sim.pinMobile);
+        btn.classList.toggle('text-white', sim.pinMobile);
+        canvasSection.classList.toggle('sticky', sim.pinMobile);
+        canvasSection.classList.toggle('top-14', sim.pinMobile);
+      });
+
+      // 模块 1 控件
+      document.querySelectorAll('.p1-btn').forEach(b => b.addEventListener('click', () => {
+        sim.p1 = b.dataset.p1;
+        sim.step = maxStepsMap[sim.p1] || 2;
+        document.querySelectorAll('.p1-btn').forEach(x => x.classList.toggle('active', x.dataset.p1 === sim.p1));
+        document.getElementById('m1-sub-box').classList.toggle('hidden', sim.p1 !== 'm1');
+        document.getElementById('p1-rule-card').innerHTML = p1Rules[sim.p1];
+        syncStepUI();
+      }));
+      document.querySelectorAll('.m1sub-btn').forEach(b => b.addEventListener('click', () => {
+        sim.m1sub = b.dataset.m1sub;
+        document.querySelectorAll('.m1sub-btn').forEach(x => x.classList.toggle('active', x.dataset.m1sub === sim.m1sub));
+      }));
+
+      // 模块 2 控件
+      document.querySelectorAll('.p2-btn').forEach(b => b.addEventListener('click', () => {
+        sim.p2 = b.dataset.p2;
+        sim.step = maxStepsMap[sim.p2] || 2;
+        sim.p2sub = 'a';
+        document.querySelectorAll('.p2-btn').forEach(x => x.classList.toggle('active', x.dataset.p2 === sim.p2));
+        document.getElementById('p2-rule-card').innerHTML = p2Rules[sim.p2];
+        const showSub = sim.p2 === 'm5' || sim.p2 === 'm6';
+        document.getElementById('p2-sub-box').classList.toggle('hidden', !showSub);
+        if (sim.p2 === 'm5') {
+          document.getElementById('p2-sub-lbl').textContent = '切换介质方向：';
+          document.getElementById('btn-p2-a').textContent = '水 → 空气';
+          document.getElementById('btn-p2-b').textContent = '空气 → 水';
+        } else if (sim.p2 === 'm6') {
+          document.getElementById('p2-sub-lbl').textContent = '切换观察视角：';
+          document.getElementById('btn-p2-a').textContent = '水下看小鸟';
+          document.getElementById('btn-p2-b').textContent = '水上看小鱼';
+        }
+        document.getElementById('btn-p2-a').classList.add('active');
+        document.getElementById('btn-p2-b').classList.remove('active');
+        syncStepUI();
+      }));
+      document.getElementById('btn-p2-a').addEventListener('click', () => {
+        sim.p2sub = 'a';
+        document.getElementById('btn-p2-a').classList.add('active');
+        document.getElementById('btn-p2-b').classList.remove('active');
+      });
+      document.getElementById('btn-p2-b').addEventListener('click', () => {
+        sim.p2sub = 'b';
+        document.getElementById('btn-p2-b').classList.add('active');
+        document.getElementById('btn-p2-a').classList.remove('active');
+      });
+
+      // 模块 3 控件
+      document.querySelectorAll('.life-btn').forEach(b => b.addEventListener('click', () => {
+        sim.lifeIdx = parseInt(b.dataset.life, 10); sim.lifeChosen = null; renderLifeUI();
+      }));
+      document.getElementById('btn-life-next-q').addEventListener('click', () => {
+        sim.lifeIdx = (sim.lifeIdx + 1) % lifeCases.length; sim.lifeChosen = null; renderLifeUI();
+      });
+
+      // 模块 4 控件
+      document.getElementById('btn-quiz-prev').addEventListener('click', () => { quiz.idx = Math.max(0, quiz.idx - 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-next').addEventListener('click', () => { quiz.idx = Math.min(9, quiz.idx + 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-submit').addEventListener('click', () => {
+        const left = quiz.answers.filter(a => a === null).length;
+        if (left > 0) {
+          document.getElementById('quiz-warn-text').textContent = `还有 ${left} 道题未选，确定现在交卷吗？`;
+          document.getElementById('quiz-warn').classList.remove('hidden');
+        } else { quiz.submitted = true; renderQuizUI(); }
+      });
+      document.getElementById('btn-quiz-force-submit').addEventListener('click', () => {
+        document.getElementById('quiz-warn').classList.add('hidden');
+        quiz.submitted = true; renderQuizUI();
+      });
+      document.getElementById('btn-quiz-adaptive').addEventListener('click', () => {
+        quiz.round++; generateQuizRound(quiz.weakTopics); renderQuizUI();
+      });
+
+      // 主渲染循环
+      let rafId = null;
+      function loop() {
+        sim.t++;
+        ctx.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0);
+        ctx.clearRect(0, 0, sim.cssW, sim.cssH);
+
+        const scale = Math.min(sim.cssW / VW, sim.cssH / VH);
+        ctx.translate((sim.cssW - VW * scale) / 2, (sim.cssH - VH * scale) / 2);
+        ctx.scale(scale, scale);
+
+        if (sim.tab === 'part1') drawModel(sim.p1, sim.step, sim.m1sub);
+        else if (sim.tab === 'part2') drawModel(sim.p2, sim.step, sim.p2sub);
+        else if (sim.tab === 'life') drawModel(lifeCases[sim.lifeIdx].scene, sim.lifeChosen !== null ? 3 : 0);
+        else if (sim.tab === 'quiz' && quiz.items.length > 0) drawModel(quiz.items[quiz.idx].scene, quiz.submitted ? 3 : 0);
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        sim.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sim.cssW = Math.max(280, Math.floor(rect.width));
+        sim.cssH = Math.max(210, Math.floor(rect.height));
+        canvas.width = Math.floor(sim.cssW * sim.dpr);
+        canvas.height = Math.floor(sim.cssH * sim.dpr);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        switchTab('part1');
+        if (rafId) cancelAnimationFrame(rafId);
+        loop();
+      });
+    })();
+  </script>
+</body>
+</html>

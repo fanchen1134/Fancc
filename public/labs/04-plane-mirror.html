@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>平面镜成像基础问题与出题套路 · 互动实验室 | 沪上物理贾老师</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 100%);
+      touch-action: manipulation;
+    }
+    .brand-badge { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); }
+    .tab-btn { transition: all 0.18s ease; }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32);
+    }
+    .bottom-nav-btn { transition: color 0.15s ease; }
+    .bottom-nav-btn.active { color: #2563eb; }
+    .bottom-nav-btn.active .nav-pill { background-color: #dbeafe; }
+    .pill-btn { transition: all 0.15s ease; }
+    .pill-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    .safe-bottom { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-6">
+  <!-- 顶部导航栏：手机紧凑单行，平板/桌面展示完整标签 -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="brand-badge text-white pl-1 pr-2.5 sm:pr-3 py-1 rounded-full shadow-sm flex items-center gap-2 shrink-0">
+          <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover bg-white p-0.5 ring-2 ring-white/80 shrink-0" />
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">沪上物理贾老师</div>
+            <div class="text-[10px] text-sky-100 hidden sm:block">初中物理 · 光学专攻</div>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base lg:text-lg font-bold text-slate-900 truncate">平面镜成像 · 基础与出题套路</h1>
+          <p class="text-[11px] text-slate-500 hidden lg:block truncate">三大核心特点 → 玻璃板与蜡烛实验 → 生活实例一问一答 → 10题全对通关</p>
+        </div>
+      </div>
+
+      <span id="mobile-stage-pill" class="md:hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+        1/4 成像特点
+      </span>
+
+      <nav class="hidden md:flex items-center gap-1.5 shrink-0" aria-label="教学模块切换">
+        <button type="button" data-tab="props" class="tab-btn active px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          一、成像特点
+        </button>
+        <button type="button" data-tab="exp" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          二、探究实验
+        </button>
+        <button type="button" data-tab="life" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          三、生活问答
+        </button>
+        <button type="button" data-tab="quiz" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          四、10题闯关
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体自适应容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 lg:px-5 py-3 sm:py-4 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+    <!-- 左侧/顶部：动态光学可视化画布 -->
+    <section id="canvas-section" class="md:col-span-6 lg:col-span-7 flex flex-col gap-2.5 md:sticky md:top-16 z-20">
+      <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden relative">
+        <!-- 图例栏 -->
+        <div class="px-3 py-1.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div class="flex items-center gap-2.5 sm:gap-3 text-slate-300 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>物体(实)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm border border-dashed border-sky-400 bg-sky-400/30 inline-block"></span>虚像</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 bg-emerald-400 rounded inline-block"></span>实际光线</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 border-t-2 border-dashed border-slate-400 inline-block"></span>反向延长线</span>
+          </div>
+          <button id="btn-pin-canvas" type="button" class="md:hidden shrink-0 px-2 py-0.5 rounded-md bg-slate-800 text-sky-300 border border-slate-700 font-semibold text-[11px]">
+            吸顶：关
+          </button>
+        </div>
+
+        <!-- 等比缩放光学画布 -->
+        <div id="canvas-container" class="canvas-stage relative w-full h-[245px] sm:h-[305px] md:h-[375px] lg:h-[450px]">
+          <canvas id="simCanvas" class="w-full h-full block"></canvas>
+          <div id="canvas-badge-hint" class="pointer-events-none select-none absolute top-2 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/75 text-[10px] sm:text-[11px] text-sky-300 border border-slate-700/70">
+            实时演示：等大 · 等距 · 虚像
+          </div>
+          <!-- 右下角贾老师个人徽章 -->
+          <div class="pointer-events-none select-none absolute bottom-2 right-2 flex items-center gap-1.5 bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 rounded-full pl-1 pr-2.5 py-0.5 shadow-lg">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover bg-white p-0.5 shrink-0" />
+            <div class="leading-tight">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-100">沪上物理贾老师</div>
+              <div class="text-[9px] text-sky-300 hidden sm:block">平面镜成像实验室</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部光路开关栏 -->
+        <div class="px-2.5 sm:px-3.5 py-2 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none min-h-[36px]">
+            <input id="chk-rays" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-blue-500" />
+            <span class="text-[11px] sm:text-xs">显示反射光路与虚像延长线</span>
+          </label>
+          <button id="btn-reset-all" type="button" class="min-h-[36px] px-3 py-1 rounded-xl bg-slate-800 active:scale-95 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium">
+            重置演示
+          </button>
+        </div>
+      </div>
+
+      <!-- 实时物像数据仪表盘 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h1-lbl" class="text-[11px] text-slate-500 font-medium truncate">物体到镜面距离 u</div>
+          <div id="h1-val" class="mt-0.5 text-sm sm:text-base font-bold text-amber-600 truncate">12.0 cm</div>
+          <div id="h1-sub" class="text-[11px] text-slate-500 truncate">拖动滑块靠近/远离</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h2-lbl" class="text-[11px] text-slate-500 font-medium truncate">像到镜面距离 v</div>
+          <div id="h2-val" class="mt-0.5 text-sm sm:text-base font-bold text-sky-600 truncate">12.0 cm</div>
+          <div id="h2-sub" class="text-[11px] text-emerald-600 truncate">始终满足 v = u！</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h3-lbl" class="text-[11px] text-slate-500 font-medium truncate">像的大小 h'</div>
+          <div id="h3-val" class="mt-0.5 text-sm sm:text-base font-bold text-emerald-600 truncate">与物体等大</div>
+          <div id="h3-sub" class="text-[11px] text-slate-500 truncate">远近移动大小不变！</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h4-lbl" class="text-[11px] text-slate-500 font-medium truncate">像的性质</div>
+          <div id="h4-val" class="mt-0.5 text-sm sm:text-base font-bold text-blue-600 truncate">正立等大虚像</div>
+          <div id="h4-sub" class="text-[11px] text-slate-500 truncate">镜后遮挡不影响</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧/下方：教学交互面板 -->
+    <aside class="md:col-span-6 lg:col-span-5 flex flex-col gap-3">
+      <!-- ================= 模块 1：平面镜成像三大核心特点 ================= -->
+      <div id="panel-props" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">一、平面镜成像核心特点</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">三大必考</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-pmode="basic" class="pmode-btn pill-btn active min-h-[44px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            1. 等大/等距/镜后放板
+          </button>
+          <button type="button" data-pmode="moon" class="pmode-btn pill-btn min-h-[44px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            2. 浅水坑照月亮(空间无关)
+          </button>
+        </div>
+
+        <!-- 子模式 1：等大等距 + 镜后放遮挡物 -->
+        <div id="pmode-basic-box" class="space-y-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <span class="font-bold text-slate-700">移动蜡烛靠近 / 远离镜面（看像大小！）</span>
+              <span id="obj-u-text" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg">12.0 cm</span>
+            </div>
+            <input id="slider-obj-u" type="range" min="4" max="20" step="1" value="12" class="w-full" />
+            <button id="btn-back-board" type="button" class="w-full min-h-[42px] py-2 px-3 rounded-xl bg-amber-500 active:scale-[0.98] hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm">
+              测试：在镜子后面放一块不透明黑木板！
+            </button>
+          </div>
+        </div>
+
+        <!-- 子模式 2：浅水坑照月亮 -->
+        <div id="pmode-moon-box" class="space-y-2.5 hidden">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <span class="font-bold text-sky-700">改变水坑深度（看月亮像的位置变不变！）</span>
+              <span id="water-d-text" class="font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-lg">0.2 m (浅水坑)</span>
+            </div>
+            <input id="slider-water-d" type="range" min="1" max="10" step="1" value="2" class="w-full" />
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950 space-y-1.5 leading-relaxed">
+          <div>1. <strong>大小相同：</strong><span class="bg-yellow-200 px-1 font-bold rounded">靠近或远离，像的大小绝对不变！</span></div>
+          <div>2. <strong>距离相同：</strong>物体靠近，像也靠近，<strong>不会被物理空间限制</strong>（月亮像到水面距离 = 月亮到水面距离，<strong>与水坑深度无关</strong>！）。</div>
+          <div>3. <strong>成虚像：</strong><span class="bg-yellow-200 px-1 font-bold rounded">镜子后面放物体，不影响成像，依然能看到！</span></div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 2：探究平面镜成像实验（7 大必考细节） ================= -->
+      <div id="panel-exp" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">二、平面镜成像探究实验</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">7 大高频考点</span>
+        </div>
+
+        <!-- 移动未点燃蜡烛 b 去重合 a 的像 -->
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <span class="font-bold text-slate-700">移动未点燃蜡烛 b（寻找与 a 的像完全重合）</span>
+            <span id="candle-b-text" class="font-bold text-blue-600">8.0 cm</span>
+          </div>
+          <input id="slider-candle-b" type="range" min="4" max="20" step="1" value="8" class="w-full" />
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-exp-glass" type="button" class="min-h-[40px] px-2 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold active:scale-95">
+              当前：透明玻璃板 ✅
+            </button>
+            <button id="btn-exp-tilt" type="button" class="min-h-[40px] px-2 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold active:scale-95">
+              玻璃板倾斜：关
+            </button>
+            <button id="btn-exp-screen" type="button" class="min-h-[40px] px-2 py-1.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold active:scale-95">
+              b处放光屏：关
+            </button>
+            <button id="btn-exp-env" type="button" class="min-h-[40px] px-2 py-1.5 rounded-xl bg-slate-800 text-amber-300 text-xs font-bold active:scale-95">
+              环境：较暗（清晰）
+            </button>
+          </div>
+        </div>
+
+        <!-- 7 条必考实验清单 -->
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1 leading-relaxed">
+          <div>1. <strong>竖直</strong>放<strong>玻璃板</strong>：目的为<strong>便于确定像的位置</strong>；</div>
+          <div>2. <strong>刻度尺</strong>：测出两支蜡烛到平面镜的距离；</div>
+          <div>3. <strong>两支完全相同蜡烛</strong>：比较物体与像的大小（等效替代法）；</div>
+          <div>4. <strong>玻璃板倾斜</strong>：像偏到空中或桌下，b 与像<strong>无法重合</strong>；</div>
+          <div>5. <strong>b 处放光屏直接观察</strong>：<strong>不能</strong>看到像，因为是<strong>虚像</strong>；</div>
+          <div>6. <strong>较暗环境</strong>成像更清晰；7. <strong>多次实验</strong>：避免偶然性，得到普遍规律。</div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 3：生活实例互动一问一答 ================= -->
+      <div id="panel-life" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">三、生活实例 · 一问一答</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">避开易错坑</span>
+        </div>
+
+        <div id="life-tabs" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" data-life="0" class="life-btn pill-btn active min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">1. 走近穿衣镜</button>
+          <button type="button" data-life="1" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">2. 浅水坑照月</button>
+          <button type="button" data-life="2" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">3. 镜后垫铁板</button>
+          <button type="button" data-life="3" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">4. 遮住半面镜</button>
+          <button type="button" data-life="4" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">5. 水鸟俯冲</button>
+          <button type="button" data-life="5" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">6. 镜中看时钟</button>
+        </div>
+
+        <div id="life-model-tag" class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl">
+          对应特点：等大（靠近远离大小不变）
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-9 h-9 rounded-full bg-white p-0.5 border border-blue-200 shrink-0" />
+            <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div class="font-bold text-blue-700 text-[11px] mb-1">贾老师提问（轻点下方选项作答）：</div>
+              <span id="life-q-text"></span>
+            </div>
+          </div>
+
+          <div id="life-opts" class="grid grid-cols-1 gap-2"></div>
+
+          <div id="life-reply" class="hidden p-3 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div id="life-reply-title" class="font-bold mb-1"></div>
+            <p id="life-reply-text" class="text-slate-700"></p>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center gap-2">
+          <span id="life-step-indicator" class="text-xs text-slate-500 font-medium">实例 1 / 6</span>
+          <button id="btn-life-next-q" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 active:scale-[0.98] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">
+            下一个生活实例 →
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 模块 4：10题闯关（交卷前不给答案，错题自适应重练至全对） ================= -->
+      <div id="panel-quiz" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-slate-900">四、10题闯关</h2>
+            <span id="quiz-round-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">第 1 轮</span>
+          </div>
+          <span id="quiz-status-badge" class="text-xs font-bold text-amber-600 shrink-0">已答 0 / 10</span>
+        </div>
+
+        <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div id="quiz-tag" class="text-[11px] font-bold text-blue-600 mb-1">考点</div>
+          <p id="quiz-question" class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <div id="quiz-options" class="space-y-2"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-quiz-prev" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 active:scale-95 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">← 上题</button>
+          <button id="btn-quiz-submit" type="button" class="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-emerald-600 active:scale-[0.98] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+            交卷并统一批改
+          </button>
+          <button id="btn-quiz-next" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">下题 →</button>
+        </div>
+
+        <div id="quiz-warn" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-900 flex items-center justify-between gap-2">
+          <span id="quiz-warn-text"></span>
+          <button id="btn-quiz-force-submit" type="button" class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs">确认交卷</button>
+        </div>
+
+        <div id="quiz-result-box" class="hidden space-y-2.5">
+          <div id="quiz-summary-card" class="p-3.5 rounded-xl border space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div id="quiz-final-score" class="text-base font-bold"></div>
+              <span id="quiz-mastery-pill" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold shrink-0"></span>
+            </div>
+            <p id="quiz-weak-info" class="text-xs sm:text-sm leading-relaxed"></p>
+            <button id="btn-quiz-adaptive" type="button" class="w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 active:scale-[0.98] hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+              侧重错题知识点，重新生成 10 道强化题！
+            </button>
+          </div>
+
+          <div id="quiz-explain-card" class="p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="quiz-exp-status" class="font-bold text-sm"></span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 shrink-0">
+                <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full bg-white" />
+                沪上物理贾老师解析
+              </span>
+            </div>
+            <p id="quiz-exp-text" class="text-slate-700"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时讲解卡 -->
+      <div id="panel-note" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-blue-600 inline-block"></span>
+            <h3 class="text-sm font-bold text-slate-900">贾老师现场点拨</h3>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 pl-1 pr-2 py-0.5 rounded-full border border-blue-100">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full object-cover bg-white" />
+            <span>沪上物理贾老师</span>
+          </span>
+        </div>
+        <p id="note-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 手机端底部原生导航栏 -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom" aria-label="手机底部导航">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button type="button" data-tab="props" class="bottom-nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">成像特点</span>
+      </button>
+      <button type="button" data-tab="exp" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">探究实验</span>
+      </button>
+      <button type="button" data-tab="life" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">生活问答</span>
+      </button>
+      <button type="button" data-tab="quiz" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">10题闯关</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvas-container');
+      const canvasSection = document.getElementById('canvas-section');
+
+      const VW = 700;
+      const VH = 420;
+
+      const sim = {
+        tab: 'props',      // 'props' | 'exp' | 'life' | 'quiz'
+        showRays: true,
+        pinMobile: false,
+        cssW: 700,
+        cssH: 420,
+        dpr: 1,
+        t: 0,
+        // 模块 1：特点
+        pMode: 'basic',    // 'basic' | 'moon'
+        objU: 12,          // 4..20 cm
+        backBoard: false,
+        waterD: 2,         // 1..10 (0.1m .. 1.0m)
+        // 模块 2：实验
+        candleA: 12,       // 固定 12cm
+        candleB: 8,        // 4..20 cm
+        useGlass: true,
+        tiltGlass: false,
+        showScreen: false,
+        darkEnv: true,
+        // 模块 3
+        lifeIdx: 0,
+        lifeChosen: null
+      };
+
+      const tabLabels = {
+        props: '1/4 成像特点',
+        exp: '2/4 探究实验',
+        life: '3/4 生活问答',
+        quiz: '4/4 10题闯关'
+      };
+
+      // ========================
+      // 6 个生活实例互动一问一答
+      // ========================
+      const lifeCases = [
+        {
+          name: '小红走近竖直穿衣镜',
+          modelTag: '对应特点：等大 + 等距（靠近远离，像大小绝不变！）',
+          scene: 'wardrobe',
+          q: '身高 1.6 m 的小红站在穿衣镜前 2 m 处，向镜子走近 0.5 m 后，她在镜中的像的高度和像到镜面的距离分别是？',
+          opts: ['像变高了，距离变为 1.5 m', '像仍为 1.6 m（大小不变！），距离变为 1.5 m', '像仍为 1.6 m，距离变为 3.0 m'],
+          ans: 1,
+          explain: '超级高频坑！像的大小只与物体本身大小有关，走近远离大小永远不变（1.6 m）！物距变为 2 - 0.5 = 1.5 m，像距也变为 1.5 m！'
+        },
+        {
+          name: '路边浅水坑照出天上明月',
+          modelTag: '对应特点：等距且不被物理空间限制（与水深无关！）',
+          scene: 'moon',
+          q: '路边有一个深仅 2 cm 的浅水坑，天上的月亮距离水面 3.8×10⁸ m。月亮在水坑中所成像到水面的距离是？',
+          opts: ['2 cm（不能超过水坑深度）', '3.8×10⁸ m（与水坑深度毫无关系！）', '4 cm'],
+          ans: 1,
+          explain: '虚像不在真实物理空间中，绝不会被水坑深度或墙壁限制！月亮的像到水面的距离始终等于月亮到水面的距离！'
+        },
+        {
+          name: '在平面镜后面垫一块不透明铁板',
+          modelTag: '对应特点：平面镜成虚像（反射在镜前完成，镜后遮挡不影响！）',
+          scene: 'backboard',
+          q: '在竖直平面镜的“背面”紧贴着放一块厚厚的不透明黑铁板，站在镜前的人还能看到镜中完整的像吗？',
+          opts: ['看不到，被铁板挡住了', '依然能看到完整的像！因为成的是虚像，光没穿过镜背', '只能看到一半'],
+          ans: 1,
+          explain: '平面镜成像是光的反射在镜子前面完成的，像是由反射光反向延长线交成的虚像，镜子后面放任何物体都不影响成像！'
+        },
+        {
+          name: '用黑纸遮住平面镜的上半部分',
+          modelTag: '高频易错坑：遮住镜子一部分，像依然完整且等大！',
+          scene: 'halfmirror',
+          q: '用不透明黑布把一块大平面镜的上半部分挡住，用剩下的下半部分平面镜照镜子，所成的像会？',
+          opts: ['只剩下一半的像', '依然能成完整、等大的像，只是亮度略微变暗！', '像变小了一半'],
+          ans: 1,
+          explain: '物体上每一点发出的光都能射到未被遮挡的下半部分镜面并反射，所以依然能成完整、大小不变的像，只是反射光线减少，像稍暗！'
+        },
+        {
+          name: '水鸟从空中俯冲向平静水面捕鱼',
+          modelTag: '对应特点：物近像近，大小不变！',
+          scene: 'bird',
+          q: '一只水鸟从距离水面 5 m 高处向下俯冲到距离水面 1 m 处，它在水中的倒影大小及倒影到水面的距离如何变化？',
+          opts: ['倒影变大，靠近水面', '倒影大小不变，靠近水面（距水面由 5 m 变为 1 m）', '倒影变小，远离水面'],
+          ans: 1,
+          explain: '无论水鸟俯冲还是飞高，水中倒影（平面镜成像）的大小永远等于水鸟自身大小，绝不变大！俯冲时物近像近，像也靠近水面！'
+        },
+        {
+          name: '从平面镜里看到背后墙上的时钟',
+          modelTag: '对应特点：物与像关于镜面对称（左右相反）',
+          scene: 'clock',
+          q: '小明从平面镜中看到背后墙上无数字时钟的指针指向“9:00”，请问此时的实际时间应该是？',
+          opts: ['9:00', '3:00（左右对称，12:00 - 9:00 = 3:00！）', '6:00'],
+          ans: 1,
+          explain: '秒杀技巧：镜中像与物体左右对称，对指针式时钟直接用 12:00 减去镜中读数（12:00 - 9:00 = 3:00）即可一步得出实际时间！'
+        }
+      ];
+
+      // ========================
+      // 20 道精选题库（5 大考点，支持错题自适应重生成 10 道题直至全对）
+      // ========================
+      const topicNames = {
+        size_dist: '等大等距与空间无关',
+        virtual: '虚像与镜后/光屏判断',
+        exp_setup: '实验器材与环境目的',
+        exp_tilt: '玻璃板倾斜与重合操作',
+        life: '生活综合应用'
+      };
+
+      const questionBank = [
+        // size_dist
+        { id: 1, topic: 'size_dist', scene: 'wardrobe', q: '人站在竖直平面镜前逐渐向镜子走近的过程中，人在镜中的像（ ）', opts: ['A. 逐渐变大，靠近镜面', 'B. 大小不变，靠近镜面', 'C. 逐渐变小，远离镜面', 'D. 大小不变，远离镜面'], ans: 1, exp: '平面镜成像核心铁律：靠近或远离，像的大小永远不变！物体靠近镜面，像也等距靠近镜面。' },
+        { id: 2, topic: 'size_dist', scene: 'moon', q: '平静池塘水深 2 m，月亮到水面的距离为 3.8×10⁸ m，则月亮在水中的像到水面的距离为（ ）', opts: ['A. 2 m', 'B. 4 m', 'C. 3.8×10⁸ m', 'D. 1.9×10⁸ m'], ans: 2, exp: '像距等于物距，不被水深等物理空间限制！月亮像到水面的距离与水深无关。' },
+        { id: 3, topic: 'size_dist', scene: 'wardrobe', q: '物体距离平面镜 3 m，则物体与它的像之间的距离为（ ）', opts: ['A. 1.5 m', 'B. 3 m', 'C. 6 m', 'D. 9 m'], ans: 2, exp: '物距 u = 3 m，像距 v = 3 m，物体与像之间的总距离 = u + v = 6 m！' },
+        { id: 4, topic: 'size_dist', scene: 'bird', q: '小鸟平行于平静湖面飞行时，小鸟在湖中的倒影大小及像到湖面的距离（ ）', opts: ['A. 大小不变，距离不变', 'B. 大小变大，距离变小', 'C. 大小不变，距离变大', 'D. 大小变小，距离不变'], ans: 0, exp: '平行湖面飞行时高度（物距）不变，因此像距不变，大小始终不变。' },
+
+        // virtual
+        { id: 5, topic: 'virtual', scene: 'backboard', q: '在竖直平面镜的背面紧贴放置一块大木板，此时从镜子前面看（ ）', opts: ['A. 看不到像了', 'B. 依然能看到完整的像', 'C. 只能看到模糊的倒影', 'D. 像变成了实像'], ans: 1, exp: '平面镜成虚像，反射在镜面前面完成，镜子后面放任何物体都不影响成像！' },
+        { id: 6, topic: 'virtual', scene: 'exp_screen', q: '在探究实验中，移去蜡烛 b 并在其位置竖直放置一块光屏，直接观察光屏（不透过玻璃板），会发现（ ）', opts: ['A. 光屏上有清晰正立的烛焰像', 'B. 光屏上有倒立的烛焰像', 'C. 光屏上看不到蜡烛 a 的像，说明成虚像', 'D. 光屏上像变大了'], ans: 2, exp: '实像能用光屏承接，虚像不能！直接看光屏看不到像，证明平面镜成虚像。' },
+        { id: 7, topic: 'virtual', scene: 'halfmirror', q: '若把平面镜用不透明纸遮挡住一半面积，平面镜所成的像将（ ）', opts: ['A. 像只剩下一半', 'B. 像完整、大小不变，但亮度略变暗', 'C. 像缩小为原来的一半', 'D. 无法成像'], ans: 1, exp: '剩下的半块镜面仍能反射物体各点发出的光线，因此成完整等大的像，只是亮度略暗。' },
+        { id: 8, topic: 'virtual', scene: 'backboard', q: '下列关于平面镜所成像的性质描述完全正确的是（ ）', opts: ['A. 正立、等大的实像', 'B. 倒立、等大的虚像', 'C. 正立、等大的虚像', 'D. 正立、放大的虚像'], ans: 2, exp: '平面镜成正立、等大的虚像，物与像关于镜面对称。' },
+
+        // exp_setup
+        { id: 9, topic: 'exp_setup', scene: 'exp_normal', q: '探究平面镜成像特点实验中，用透明玻璃板代替平面镜的主要目的是（ ）', opts: ['A. 成像更明亮', 'B. 便于确定像的位置', 'C. 玻璃板更便宜', 'D. 可以成实像'], ans: 1, exp: '玻璃板既能反光成像又能透光看到后面的蜡烛 b，从而便于准确确定像的位置！' },
+        { id: 10, topic: 'exp_setup', scene: 'exp_normal', q: '实验中选取两支“完全相同”的蜡烛 a 和 b，是为了（ ）', opts: ['A. 便于比较物体与像的大小关系', 'B. 让火焰更亮', 'C. 测量玻璃板厚度', 'D. 延长燃烧时间'], ans: 0, exp: '用未点燃的蜡烛 b 去与 a 的像重合（等效替代法），两支蜡烛大小相同才能比较物与像的大小！' },
+        { id: 11, topic: 'exp_setup', scene: 'exp_normal', q: '为了使玻璃板中所成的像更清晰，该实验最好在（ ）的环境中进行，实验中还需要用到（ ）测量距离。', opts: ['A. 较亮；温度计', 'B. 较暗；刻度尺', 'C. 较暗；天平', 'D. 较亮；刻度尺'], ans: 1, exp: '较暗环境对比度高、烛焰像更清晰；刻度尺用于测量两支蜡烛到玻璃板的距离。' },
+        { id: 12, topic: 'exp_setup', scene: 'exp_normal', q: '实验中多次改变蜡烛 a 到玻璃板的距离并重复测量，其主要目的是（ ）', opts: ['A. 求平均值减小误差', 'B. 避免偶然性，得到普遍规律', 'C. 消耗完蜡烛', 'D. 验证光速不变'], ans: 1, exp: '探究规律类实验多次改变条件的目的都是“避免偶然性，得到普遍规律”！' },
+
+        // exp_tilt
+        { id: 13, topic: 'exp_tilt', scene: 'exp_tilt', q: '实验中，无论怎样在桌面上移动蜡烛 b，都无法使它与蜡烛 a 的像完全重合，最可能的原因是（ ）', opts: ['A. 蜡烛 a 没点燃', 'B. 玻璃板没有与桌面垂直（倾斜了）', 'C. 环境太暗了', 'D. 忘记用刻度尺'], ans: 1, exp: '必考实验故障！若玻璃板倾斜，像会偏到桌面之上或之下，桌面上的蜡烛 b 永远无法与像重合！' },
+        { id: 14, topic: 'exp_tilt', scene: 'exp_normal', q: '实验时点燃蜡烛 a，眼睛应该在（ ）观察，并移动后面未点燃的蜡烛 b 直到完全重合。', opts: ['A. 玻璃板前面（蜡烛 a 一侧）不同位置', 'B. 玻璃板后面（蜡烛 b 一侧）', 'C. 只看天花板', 'D. 必须点燃蜡烛 b'], ans: 0, exp: '从玻璃板前面（a 一侧）不同位置看去，使后面的 b 与 a 的像完全重合，且蜡烛 b 不能点燃！' },
+        { id: 15, topic: 'exp_tilt', scene: 'exp_normal', q: '若玻璃板太厚，透过玻璃板可能会看到蜡烛 a 的“两个像”（重影），原因是（ ）', opts: ['A. 玻璃板的前、后两个表面都发生了反射成像', 'B. 蜡烛有两个火焰', 'C. 光的直线传播', 'D. 桌面太光滑'], ans: 0, exp: '厚玻璃板的前后两个反射面各成一个像，所以实验应选用“较薄的茶色玻璃板”！' },
+        { id: 16, topic: 'exp_tilt', scene: 'exp_normal', q: '实验中用未点燃的蜡烛 b 替代蜡烛 a 的像来确定像的位置与大小，运用的科学方法是（ ）', opts: ['A. 控制变量法', 'B. 等效替代法', 'C. 理想实验法', 'D. 类比法'], ans: 1, exp: '用完全相同的实体蜡烛 b 替代摸不到的虚像，属于经典的“等效替代法”！' },
+
+        // life
+        { id: 17, topic: 'life', scene: 'clock', q: '从竖直平面镜中看到背后墙上无数字时钟显示为“10:15”，则实际时间是（ ）', opts: ['A. 10:15', 'B. 1:45', 'C. 2:45', 'D. 4:15'], ans: 1, exp: '左右对称秒杀法：12:00 - 10:15 = 1:45！' },
+        { id: 18, topic: 'life', scene: 'wardrobe', q: '检查视力要求人与视力表相距 5 m。若房间只有 3 m 宽，将视力表挂在后墙，人面对前墙平面镜而坐，则人到平面镜的距离应为（ ）', opts: ['A. 1 m', 'B. 2 m', 'C. 2.5 m', 'D. 3 m'], ans: 1, exp: '视力表的像在镜后 3 m 处，要使人到像的距离为 5 m，人只需距镜面 5 - 3 = 2 m！' },
+        { id: 19, topic: 'life', scene: 'bird', q: '一只燕子以 3 m/s 的速度垂直飞向平静的水面，则它在水中的像相对于燕子的速度大小为（ ）', opts: ['A. 0 m/s', 'B. 3 m/s', 'C. 6 m/s', 'D. 1.5 m/s'], ans: 2, exp: '燕子以 3 m/s 靠近水面，像也以 3 m/s 迎面靠近水面，两者相对速度 = 3 + 3 = 6 m/s！' },
+        { id: 20, topic: 'life', scene: 'moon', q: '“小猫照镜子”时，如果把镜子向后平移 10 cm（小猫不动），小猫的像到小猫的距离将增加（ ）', opts: ['A. 10 cm', 'B. 20 cm', 'C. 5 cm', 'D. 不变'], ans: 1, exp: '镜子后移 10 cm，物距增加 10 cm，像距也增加 10 cm，物像总距离增加 20 cm！' }
+      ];
+
+      const quiz = { round: 1, items: [], answers: [], idx: 0, submitted: false, weakTopics: [] };
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function generateQuizRound(weakTopics = []) {
+        let picked = [];
+        if (weakTopics.length === 0) {
+          Object.keys(topicNames).forEach(tp => {
+            picked.push(...shuffle(questionBank.filter(q => q.topic === tp)).slice(0, 2));
+          });
+        } else {
+          const weakPool = shuffle(questionBank.filter(q => weakTopics.includes(q.topic)));
+          const otherPool = shuffle(questionBank.filter(q => !weakTopics.includes(q.topic)));
+          picked.push(...weakPool.slice(0, Math.min(7, weakPool.length)));
+          picked.push(...otherPool.slice(0, 10 - picked.length));
+          if (picked.length < 10) {
+            const rest = shuffle(questionBank.filter(q => !picked.includes(q)));
+            picked.push(...rest.slice(0, 10 - picked.length));
+          }
+        }
+        quiz.items = shuffle(picked).slice(0, 10);
+        quiz.answers = new Array(10).fill(null);
+        quiz.idx = 0;
+        quiz.submitted = false;
+        document.getElementById('quiz-warn').classList.add('hidden');
+      }
+
+      // ========================
+      // 通用绘图工具（700 x 420 虚拟画布）
+      // ========================
+      function drawCandle(x, baseY, lit = true, ghost = false, label = '') {
+        ctx.save();
+        if (ghost) ctx.globalAlpha = 0.55;
+        // 烛身
+        ctx.fillStyle = ghost ? '#38bdf8' : '#f8fafc';
+        ctx.strokeStyle = ghost ? '#7dd3fc' : '#94a3b8';
+        ctx.lineWidth = 2;
+        if (ghost) ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.roundRect(x - 10, baseY - 76, 20, 76, 4); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+        // 烛芯与火焰
+        if (lit) {
+          const flicker = Math.sin(sim.t * 0.14) * 2;
+          ctx.fillStyle = ghost ? '#38bdf8' : '#f59e0b';
+          ctx.beginPath();
+          ctx.ellipse(x + flicker * 0.4, baseY - 92, 8, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = ghost ? '#e0f2fe' : '#fef08a';
+          ctx.beginPath();
+          ctx.ellipse(x + flicker * 0.2, baseY - 88, 4, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x, baseY - 76); ctx.lineTo(x, baseY - 84); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        if (label) {
+          ctx.fillStyle = ghost ? '#7dd3fc' : '#fde047';
+          ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(label, x, baseY + 20);
+        }
+        ctx.restore();
+      }
+
+      function drawBadge(x, y, text, color) {
+        ctx.save();
+        ctx.font = 'bold 12px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(text).width;
+        const bx = Math.max(tw / 2 + 10, Math.min(VW - tw / 2 - 10, x));
+        const by = Math.max(22, Math.min(VH - 22, y));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath(); ctx.roundRect(bx - tw / 2 - 6, by - 11, tw + 12, 22, 6); ctx.fill();
+        ctx.fillStyle = color;
+        ctx.fillText(text, bx, by);
+        ctx.restore();
+      }
+
+      // ========================
+      // 场景 1：三大核心特点（等大等距+镜后放板 / 浅水坑照月亮）
+      // ========================
+      function drawPropsScene(modeOverride = null, backBoardOverride = null) {
+        const mode = modeOverride || sim.pMode;
+        const hasBoard = backBoardOverride !== null ? backBoardOverride : sim.backBoard;
+
+        if (mode === 'moon') {
+          // 天上月亮 + 浅水坑 + 地下深处的虚像（不受水深限制！）
+          const wy = 210;
+          const depthPx = 12 + sim.waterD * 6;
+          // 地面与水坑
+          ctx.fillStyle = '#334155'; ctx.fillRect(40, wy, VW - 80, 180);
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(150, wy, 400, depthPx);
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(150, wy); ctx.lineTo(550, wy); ctx.stroke();
+
+          // 坑底标注
+          ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'right';
+          ctx.fillText(`水坑深度：${(sim.waterD * 0.1).toFixed(1)} m`, 544, wy + depthPx + 16);
+
+          // 天上月亮
+          const my = 76;
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(280, my, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047'; ctx.textAlign = 'left';
+          ctx.fillText('天上明月 (距水面 3.8×10⁸ m)', 318, my + 4);
+
+          // 水中虚像（严格对称在 wy + (wy - my) = 344，早已穿透坑底！）
+          const imy = wy + (wy - my);
+          ctx.save(); ctx.globalAlpha = 0.65;
+          ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.arc(280, imy, 26, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#bae6fd'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#7dd3fc'; ctx.textAlign = 'left';
+          ctx.fillText('月亮虚像 (距水面仍为 3.8×10⁸ m！)', 318, imy + 4);
+
+          // 对称连线
+          ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(280, my + 26); ctx.lineTo(280, imy - 26); ctx.stroke(); ctx.restore();
+          drawBadge(350, 392, '虚像不会被水坑深度限制！与水深无关！', '#fde047');
+
+          if (!modeOverride) {
+            document.getElementById('canvas-badge-hint').textContent = `浅水坑照月亮：水深 ${(sim.waterD * 0.1).toFixed(1)} m，虚像位置纹丝不动！`;
+            updateHUD('水坑深度', `${(sim.waterD * 0.1).toFixed(1)} m`, '随意调节水深', '月亮到水面', '3.8×10⁸ m', '物距 u', '像到水面', '3.8×10⁸ m', '与水深无关！', '核心结论', '不受空间限制', '虚像穿透坑底');
+            setNote(`你看！无论水坑深 0.1 m 还是 1.0 m，月亮的虚像到水面的距离永远等于月亮到水面的距离（3.8×10⁸ m），绝不会被水坑深度限制！`);
+          }
+          return;
+        }
+
+        // 默认：等大、等距、镜后放不透明黑木板
+        const mx = VW * 0.5, baseY = 322;
+        const pxPerCm = 11;
+        const ux = mx - sim.objU * pxPerCm;
+        const vx = mx + sim.objU * pxPerCm;
+
+        // 桌面与刻度尺
+        ctx.fillStyle = '#334155'; ctx.fillRect(40, baseY, VW - 80, 16);
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        for (let cm = -20; cm <= 20; cm += 2) {
+          const tx = mx + cm * pxPerCm;
+          ctx.beginPath(); ctx.moveTo(tx, baseY); ctx.lineTo(tx, baseY + (cm % 4 === 0 ? 10 : 5)); ctx.stroke();
+        }
+
+        // 竖直平面镜
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(mx - 3, 66, 6, baseY - 66);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+        for (let y = 74; y < baseY; y += 12) {
+          ctx.beginPath(); ctx.moveTo(mx + 3, y); ctx.lineTo(mx + 12, y + 8); ctx.stroke();
+        }
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('平面镜', mx, 54);
+
+        // 镜后不透明黑木板！
+        if (hasBoard) {
+          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+          ctx.fillRect(mx + 18, 96, 26, baseY - 96);
+          ctx.strokeRect(mx + 18, 96, 26, baseY - 96);
+          drawBadge(mx + 135, 118, '镜后放不透明黑板 → 不影响成像！', '#fde047');
+        }
+
+        // 蜡烛与虚像
+        drawCandle(ux, baseY, true, false, `物体 (u=${sim.objU}cm)`);
+        drawCandle(vx, baseY, true, true, `虚像 (v=${sim.objU}cm)`);
+
+        // 反射光路与反向延长线（证明光在镜前反射，不经过镜后黑板！）
+        if (sim.showRays) {
+          const tipY = baseY - 92;
+          const hitY1 = 152, hitY2 = 202;
+          const eyeX = 95, eyeY = 92;
+          ctx.save();
+          // 实际入射+反射光（全部在镜子左侧！）
+          ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(ux, tipY); ctx.lineTo(mx, hitY1); ctx.lineTo(eyeX, eyeY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ux, tipY); ctx.lineTo(mx, hitY2); ctx.lineTo(eyeX, eyeY + 18); ctx.stroke();
+          // 反向延长线（虚线交于虚像焰尖）
+          ctx.strokeStyle = 'rgba(148,163,184,0.75)'; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(mx, hitY1); ctx.lineTo(vx, tipY); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mx, hitY2); ctx.lineTo(vx, tipY); ctx.stroke();
+          ctx.restore();
+          // 人眼图标
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(eyeX - 10, eyeY + 8, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(eyeX - 4, eyeY + 8, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('人眼(仍看到像)', eyeX - 6, eyeY - 12);
+        }
+
+        // 物像连线等距标注
+        ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(ux, baseY - 38); ctx.lineTo(vx, baseY - 38); ctx.stroke(); ctx.restore();
+
+        if (!modeOverride) {
+          document.getElementById('canvas-badge-hint').textContent = hasBoard
+            ? '镜后放不透明黑木板：反射在镜前完成，依然能看到完整虚像！'
+            : `等大等距验证：u = v = ${sim.objU}.0 cm，像的大小绝对不变！`;
+          updateHUD('物距 u', `${sim.objU}.0 cm`, '拖动滑块测试远近', '像距 v', `${sim.objU}.0 cm`, '始终 v = u', '像的大小', '与物体等大', '靠近远离大小不变!', '镜后放木板', hasBoard ? '依然能看到像！' : '可点击测试', '平面镜成虚像');
+          setNote(hasBoard
+            ? '看绿色实际光线！光线在镜面左侧就已反射进人眼，根本没穿过镜子背面！所以镜子后面放不透明木板丝毫不影响成像，还能看到！'
+            : `把蜡烛拉近或推远看看：物距 u = ${sim.objU} cm，像距始终 v = ${sim.objU} cm，且虚像高度与物体严格相等，绝不会“近大远小”！`);
+        }
+      }
+
+      // ========================
+      // 场景 2：探究实验（玻璃板、蜡烛a/b重合、倾斜、光屏、较暗环境）
+      // ========================
+      function drawExpScene(override = null) {
+        const useGlass = override ? true : sim.useGlass;
+        const tilt = override ? !!override.tilt : sim.tiltGlass;
+        const screen = override ? !!override.screen : sim.showScreen;
+        const dark = override ? true : sim.darkEnv;
+        const bPos = override ? 12 : sim.candleB;
+
+        // 环境明暗背景叠加
+        if (!dark) {
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.35)';
+          ctx.fillRect(0, 0, VW, VH);
+        }
+
+        const mx = VW * 0.5, baseY = 324;
+        const pxPerCm = 11;
+        const ax = mx - sim.candleA * pxPerCm;
+        const bx = mx + bPos * pxPerCm;
+        const matched = !tilt && (bPos === sim.candleA);
+
+        // 桌面与白纸
+        ctx.fillStyle = '#475569'; ctx.fillRect(50, baseY, VW - 100, 18);
+        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(85, baseY - 3, VW - 170, 5);
+
+        // 玻璃板或普通平面镜（支持倾斜！）
+        ctx.save();
+        ctx.translate(mx, baseY);
+        if (tilt) ctx.rotate(-0.22); // 向左（蜡烛 a 侧）倾斜
+        ctx.fillStyle = useGlass ? 'rgba(56, 189, 248, 0.32)' : '#64748b';
+        ctx.strokeStyle = useGlass ? '#7dd3fc' : '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.fillRect(-4, -230, 8, 230);
+        ctx.strokeRect(-4, -230, 8, 230);
+        ctx.restore();
+        ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(useGlass ? (tilt ? '倾斜的玻璃板 ❌' : '竖直透明玻璃板 M') : '不透明平面镜(看不到后面b!)', mx, 74);
+
+        // 蜡烛 a（点燃）
+        drawCandle(ax, baseY, true, false, `点燃蜡烛 a (${sim.candleA}cm)`);
+
+        // a 的虚像位置（若倾斜则像偏到斜上方空中！）
+        if (tilt) {
+          ctx.save();
+          ctx.translate(mx + 108, baseY - 76);
+          ctx.rotate(-0.44);
+          drawCandle(0, 0, true, true, '');
+          ctx.restore();
+          drawBadge(mx + 150, baseY - 185, '玻璃板倾斜 → 像偏到空中，b 无法重合！', '#fda4af');
+        } else {
+          ctx.save();
+          if (!dark) ctx.globalAlpha = 0.25; // 明亮环境像变模糊
+          drawCandle(mx + sim.candleA * pxPerCm, baseY, true, true, matched ? '' : 'a 的虚像');
+          ctx.restore();
+        }
+
+        // 镜后：放光屏 OR 未点燃蜡烛 b
+        if (screen) {
+          ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+          ctx.fillRect(mx + sim.candleA * pxPerCm - 4, baseY - 125, 10, 125);
+          ctx.strokeRect(mx + sim.candleA * pxPerCm - 4, baseY - 125, 10, 125);
+          drawBadge(mx + sim.candleA * pxPerCm + 20, baseY - 150, '光屏上空白（无像）→ 证明成虚像！', '#fde047');
+        } else {
+          if (useGlass) {
+            drawCandle(bx, baseY, false, false, matched ? '✅ b 与 a 的像完全重合！' : `未点燃蜡烛 b (${bPos}cm)`);
+          } else {
+            drawBadge(mx + 135, baseY - 70, '平面镜不透光，找不到后面的蜡烛 b！', '#fda4af');
+          }
+        }
+
+        if (!override) {
+          document.getElementById('canvas-badge-hint').textContent = tilt
+            ? '故障演示：玻璃板倾斜，像偏离桌面，b 与像无法重合！'
+            : (screen ? '虚像验证：直接观察光屏上看不到像！' : (matched ? '✅ 蜡烛 b 与 a 的像完全重合（u = v = 12cm）！' : '拖动滑块移动蜡烛 b，直到与 a 的像完全重合'));
+          updateHUD(
+            '玻璃板放置', tilt ? '倾斜 ❌' : (useGlass ? '竖直玻璃板 ✅' : '平面镜 ❌'), useGlass ? '便于确定像的位置' : '不透光找不到b',
+            '蜡烛 b 位置', screen ? '已换为光屏' : `${bPos}.0 cm`, matched ? '与像完全重合！' : `目标 12.0 cm`,
+            '光屏直接观察', screen ? '不能看到像！' : '未放光屏', '证明平面镜成虚像',
+            '实验环境', dark ? '较暗（推荐）' : '明亮（像模糊）', '较暗环境更清晰'
+          );
+          setNote(tilt
+            ? '看！玻璃板倾斜后，蜡烛 a 的虚像偏到了桌面上方（空中），桌面上移动的蜡烛 b 永远无法与像完全重合！所以玻璃板必须竖直放置！'
+            : (screen
+              ? '移走蜡烛 b 在原处竖直放一块白色光屏，直接观察光屏（不透过玻璃板）看不到任何像！证明平面镜成的是虚像！'
+              : (!useGlass
+                ? '用不透明平面镜虽然像更亮，但完全看不到镜子后面的蜡烛 b，无法确定像的位置！所以必须用透明玻璃板！'
+                : (matched ? '太棒了！未点燃的蜡烛 b 与 a 的像完全重合，说明像与物大小相等，用刻度尺测得 u = v = 12.0 cm！' : '拖动右侧“蜡烛 b 位置”滑块到 12 cm，体验用等效替代法让 b 与 a 的像完全重合！')))
+          );
+        }
+      }
+
+      // ========================
+      // 场景 3：生活实例与题库场景分发
+      // ========================
+      function drawLifeScene(sceneKey, reveal = true) {
+        if (sceneKey === 'moon') { drawPropsScene('moon'); return; }
+        if (sceneKey === 'backboard') { drawPropsScene('basic', true); return; }
+        if (sceneKey === 'exp_normal') { drawExpScene({}); return; }
+        if (sceneKey === 'exp_tilt') { drawExpScene({ tilt: true }); return; }
+        if (sceneKey === 'exp_screen') { drawExpScene({ screen: true }); return; }
+
+        const mx = VW * 0.5, baseY = 325;
+        if (sceneKey === 'wardrobe' || sceneKey === 'halfmirror') {
+          ctx.fillStyle = '#334155'; ctx.fillRect(50, baseY, VW - 100, 16);
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(mx - 3, 72, 6, baseY - 72);
+          if (sceneKey === 'halfmirror') {
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+            ctx.fillRect(mx - 10, 72, 16, 125); ctx.strokeRect(mx - 10, 72, 16, 125);
+            drawBadge(mx, 54, '上半镜被黑布遮住', '#fda4af');
+          }
+          const shift = (sceneKey === 'wardrobe' && reveal) ? 40 : 0;
+          // 人与像（高度始终相同！）
+          const px = 190 + shift, ix = mx + (mx - px);
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(px - 16, baseY - 120, 32, 120, 8); ctx.fill();
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(px, baseY - 140, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.save(); ctx.globalAlpha = 0.6;
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(ix - 16, baseY - 120, 32, 120, 8); ctx.fill();
+          ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(ix, baseY - 140, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          if (reveal) drawBadge(VW / 2, 376, sceneKey === 'halfmirror' ? '像依然完整且等大（略暗）！' : '走近镜子：像也靠近，但高度绝对不变！', '#4ade80');
+        } else if (sceneKey === 'bird') {
+          const wy = 230;
+          ctx.fillStyle = 'rgba(2,132,199,0.35)'; ctx.fillRect(50, wy, VW - 100, 145);
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(50, wy); ctx.lineTo(VW - 50, wy); ctx.stroke();
+          const h = reveal ? 55 : 135;
+          ctx.fillStyle = '#fde047'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('🕊️ 水鸟', 350, wy - h);
+          ctx.globalAlpha = 0.55; ctx.fillText('🕊️ 倒影', 350, wy + h); ctx.globalAlpha = 1;
+          if (reveal) drawBadge(350, 392, '俯冲向水面：倒影大小不变，靠近水面！', '#4ade80');
+        } else {
+          // clock 镜中时钟对称
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(mx - 3, 70, 6, 280);
+          // 左：实际时钟 3:00
+          const drawClk = (cx, hr, lbl, col) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(cx, 210, 68, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(cx, 210); ctx.lineTo(cx, 160); ctx.stroke(); // 分针12点
+            const ang = (hr / 12) * Math.PI * 2 - Math.PI / 2;
+            ctx.strokeStyle = col; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(cx, 210); ctx.lineTo(cx + 42 * Math.cos(ang), 210 + 42 * Math.sin(ang)); ctx.stroke();
+            ctx.fillStyle = col; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(lbl, cx, 304);
+          };
+          drawClk(185, 3, reveal ? '实际时间：3:00' : '实际时间：？', '#fbbf24');
+          drawClk(515, 9, '镜中看到：9:00', '#38bdf8');
+          if (reveal) drawBadge(mx, 360, '左右对称秒杀：12:00 - 9:00 = 3:00！', '#4ade80');
+        }
+      }
+
+      function updateHUD(l1, v1, s1, l2, v2, s2, l3, v3, s3, l4, v4, s4) {
+        document.getElementById('h1-lbl').textContent = l1; document.getElementById('h1-val').textContent = v1; document.getElementById('h1-sub').textContent = s1;
+        document.getElementById('h2-lbl').textContent = l2; document.getElementById('h2-val').textContent = v2; document.getElementById('h2-sub').textContent = s2;
+        document.getElementById('h3-lbl').textContent = l3; document.getElementById('h3-val').textContent = v3; document.getElementById('h3-sub').textContent = s3;
+        document.getElementById('h4-lbl').textContent = l4; document.getElementById('h4-val').textContent = v4; document.getElementById('h4-sub').textContent = s4;
+      }
+      function setNote(txt) { document.getElementById('note-text').textContent = txt; }
+
+      // ========================
+      // 生活问答与 10 题闯关 UI
+      // ========================
+      function renderLifeUI() {
+        const lc = lifeCases[sim.lifeIdx];
+        document.querySelectorAll('.life-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.life, 10) === sim.lifeIdx));
+        document.getElementById('life-model-tag').textContent = lc.modelTag;
+        document.getElementById('life-q-text').textContent = lc.q;
+        document.getElementById('life-step-indicator').textContent = `实例 ${sim.lifeIdx + 1} / ${lifeCases.length}`;
+        document.getElementById('canvas-badge-hint').textContent = `生活实例 ${sim.lifeIdx + 1}：${lc.name}`;
+
+        const wrap = document.getElementById('life-opts');
+        wrap.innerHTML = '';
+        lc.opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          let cls = 'w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all active:scale-[0.99] ';
+          if (sim.lifeChosen === null) cls += 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-800';
+          else if (i === lc.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800';
+          else if (i === sim.lifeChosen) cls += 'bg-rose-50 border-rose-400 text-rose-700';
+          else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          btn.className = cls;
+          btn.addEventListener('click', () => { sim.lifeChosen = i; renderLifeUI(); });
+          wrap.appendChild(btn);
+        });
+
+        const rep = document.getElementById('life-reply');
+        if (sim.lifeChosen !== null) {
+          rep.classList.remove('hidden');
+          const ok = sim.lifeChosen === lc.ans;
+          rep.className = ok ? 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-xs sm:text-sm leading-relaxed' : 'p-3 rounded-xl border border-rose-200 bg-rose-50 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('life-reply-title').textContent = ok ? '答对啦！精准避坑！' : '差一点被生活错觉骗啦，看解析：';
+          document.getElementById('life-reply-title').className = ok ? 'font-bold text-emerald-700 mb-1' : 'font-bold text-rose-700 mb-1';
+          document.getElementById('life-reply-text').textContent = lc.explain;
+        } else {
+          rep.classList.add('hidden');
+        }
+        updateHUD('生活实例', lc.name, '对照核心特点', '等大铁律', '大小永不变', '打破近大远小错觉', '等距虚像', '不受空间限制', '镜后遮挡不影响', '当前状态', sim.lifeChosen === null ? '等待作答' : '已揭晓解析', '点击看下一例');
+        setNote('平面镜成像一切生活题都紧扣“等大、等距、对称、虚像”八个字，不被视觉错觉和物理空间限制迷惑就能满分！');
+      }
+
+      function renderQuizUI() {
+        const q = quiz.items[quiz.idx];
+        const answered = quiz.answers.filter(a => a !== null).length;
+        document.getElementById('quiz-round-badge').textContent = quiz.round === 1 ? '第 1 轮（全考点）' : `第 ${quiz.round} 轮（错题强化）`;
+        document.getElementById('quiz-status-badge').textContent = quiz.submitted ? '已统一批改' : `已答 ${answered} / 10`;
+        document.getElementById('quiz-tag').textContent = `第 ${quiz.idx + 1} 题 · 考点：${topicNames[q.topic]}`;
+        document.getElementById('quiz-question').textContent = q.q;
+        document.getElementById('canvas-badge-hint').textContent = `闯关第 ${quiz.idx + 1} / 10 题（${quiz.submitted ? '已揭晓图解' : '交卷后揭晓图解'}）`;
+
+        const nav = document.getElementById('quiz-nav-grid');
+        nav.innerHTML = '';
+        quiz.items.forEach((it, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${i + 1}`;
+          const a = quiz.answers[i];
+          let cls = 'min-h-[36px] py-1.5 rounded-lg text-xs font-bold border active:scale-95 ';
+          if (i === quiz.idx) cls += 'bg-blue-600 text-white border-blue-600 shadow-sm';
+          else if (!quiz.submitted) cls += a !== null ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-slate-100 text-slate-600 border-slate-200';
+          else cls += a === it.ans ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-rose-100 text-rose-700 border-rose-300';
+          b.className = cls;
+          b.addEventListener('click', () => { quiz.idx = i; renderQuizUI(); });
+          nav.appendChild(b);
+        });
+
+        const optWrap = document.getElementById('quiz-options');
+        optWrap.innerHTML = '';
+        const chosen = quiz.answers[quiz.idx];
+        q.opts.forEach((txt, oi) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = txt;
+          let cls = 'w-full min-h-[46px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all active:scale-[0.99] ';
+          if (!quiz.submitted) {
+            cls += chosen === oi ? 'bg-blue-50 border-blue-500 text-blue-800 font-bold ring-1 ring-blue-400' : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-800';
+          } else {
+            if (oi === q.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold';
+            else if (oi === chosen && chosen !== q.ans) cls += 'bg-rose-50 border-rose-400 text-rose-700 line-through';
+            else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            if (quiz.submitted) return;
+            quiz.answers[quiz.idx] = oi;
+            document.getElementById('quiz-warn').classList.add('hidden');
+            renderQuizUI();
+          });
+          optWrap.appendChild(btn);
+        });
+
+        document.getElementById('btn-quiz-submit').classList.toggle('hidden', quiz.submitted);
+        document.getElementById('quiz-result-box').classList.toggle('hidden', !quiz.submitted);
+
+        if (quiz.submitted) {
+          const okCount = quiz.items.reduce((acc, it, i) => acc + (quiz.answers[i] === it.ans ? 1 : 0), 0);
+          const wrongSet = new Set();
+          quiz.items.forEach((it, i) => { if (quiz.answers[i] !== it.ans) wrongSet.add(it.topic); });
+          quiz.weakTopics = Array.from(wrongSet);
+
+          const sumCard = document.getElementById('quiz-summary-card');
+          const scoreEl = document.getElementById('quiz-final-score');
+          const pillEl = document.getElementById('quiz-mastery-pill');
+          const weakEl = document.getElementById('quiz-weak-info');
+          const adaptBtn = document.getElementById('btn-quiz-adaptive');
+
+          scoreEl.textContent = `本轮得分：${okCount * 10} / 100 分（对 ${okCount} 题）`;
+          if (okCount === 10) {
+            sumCard.className = 'p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-emerald-800';
+            pillEl.textContent = '10/10 全对通关！';
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-600 text-white shrink-0';
+            weakEl.textContent = '太棒了！你已经彻底掌握了平面镜成像特点、玻璃板实验与生活全部考点！';
+            weakEl.className = 'text-xs sm:text-sm text-emerald-800 leading-relaxed';
+            adaptBtn.textContent = '再刷一套新题巩固手感';
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          } else {
+            const weakStr = quiz.weakTopics.map(k => topicNames[k]).join('、');
+            sumCard.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-rose-800';
+            pillEl.textContent = `错 ${10 - okCount} 题 · 需强化`;
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white shrink-0';
+            weakEl.textContent = `薄弱知识点诊断：${weakStr}。点击下方按钮，系统将侧重这些错题知识点重新生成 10 道题，直到全对为止！`;
+            weakEl.className = 'text-xs sm:text-sm text-rose-900 leading-relaxed';
+            adaptBtn.textContent = `侧重错题知识点，重新生成 10 道题（第 ${quiz.round + 1} 轮）`;
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          }
+
+          const isCurOk = chosen === q.ans;
+          const expCard = document.getElementById('quiz-explain-card');
+          expCard.className = isCurOk ? 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs sm:text-sm leading-relaxed' : 'p-3.5 rounded-xl border border-rose-200 bg-rose-50/80 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('quiz-exp-status').textContent = isCurOk ? '本题回答正确！' : `本题答错（正确答案：${['A', 'B', 'C', 'D'][q.ans]}）`;
+          document.getElementById('quiz-exp-status').className = isCurOk ? 'font-bold text-sm text-emerald-700' : 'font-bold text-sm text-rose-700';
+          document.getElementById('quiz-exp-text').textContent = q.exp;
+        }
+        updateHUD('当前题号', `第 ${quiz.idx + 1} / 10 题`, `第 ${quiz.round} 轮测试`, '本题考点', topicNames[q.topic], '实验+生活综合', '批改方式', quiz.submitted ? '已统一批改' : '交卷后统一解析', '交卷前不剧透', '通关目标', '10 / 10 全对', '错题自适应重练');
+      }
+
+      // ========================
+      // 事件绑定与标签切换
+      // ========================
+      function switchTab(t) {
+        sim.tab = t; sim.t = 0;
+        document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+        document.getElementById('mobile-stage-pill').textContent = tabLabels[t] || '';
+        ['props', 'exp', 'life', 'quiz'].forEach(k => document.getElementById(`panel-${k}`).classList.toggle('hidden', k !== t));
+        document.getElementById('panel-note').classList.toggle('hidden', t === 'quiz');
+        if (t === 'life') renderLifeUI();
+        else if (t === 'quiz') {
+          if (quiz.items.length === 0) generateQuizRound([]);
+          renderQuizUI();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('chk-rays').addEventListener('change', e => { sim.showRays = e.target.checked; });
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        sim.objU = 12; sim.backBoard = false; sim.waterD = 2;
+        sim.candleB = 8; sim.useGlass = true; sim.tiltGlass = false; sim.showScreen = false; sim.darkEnv = true;
+        document.getElementById('slider-obj-u').value = 12; document.getElementById('obj-u-text').textContent = '12.0 cm';
+        document.getElementById('slider-candle-b').value = 8; document.getElementById('candle-b-text').textContent = '8.0 cm';
+        document.getElementById('btn-back-board').textContent = '测试：在镜子后面放一块不透明黑木板！';
+        document.getElementById('btn-exp-glass').textContent = '当前：透明玻璃板 ✅';
+        document.getElementById('btn-exp-tilt').textContent = '玻璃板倾斜：关';
+        document.getElementById('btn-exp-screen').textContent = 'b处放光屏：关';
+        document.getElementById('btn-exp-env').textContent = '环境：较暗（清晰）';
+      });
+      document.getElementById('btn-pin-canvas').addEventListener('click', () => {
+        sim.pinMobile = !sim.pinMobile;
+        const btn = document.getElementById('btn-pin-canvas');
+        btn.textContent = sim.pinMobile ? '吸顶：开' : '吸顶：关';
+        btn.classList.toggle('bg-blue-600', sim.pinMobile);
+        btn.classList.toggle('text-white', sim.pinMobile);
+        canvasSection.classList.toggle('sticky', sim.pinMobile);
+        canvasSection.classList.toggle('top-14', sim.pinMobile);
+      });
+
+      // 模块 1 控件
+      document.querySelectorAll('.pmode-btn').forEach(b => b.addEventListener('click', () => {
+        sim.pMode = b.dataset.pmode;
+        document.querySelectorAll('.pmode-btn').forEach(x => x.classList.toggle('active', x.dataset.pmode === sim.pMode));
+        document.getElementById('pmode-basic-box').classList.toggle('hidden', sim.pMode !== 'basic');
+        document.getElementById('pmode-moon-box').classList.toggle('hidden', sim.pMode !== 'moon');
+      }));
+      document.getElementById('slider-obj-u').addEventListener('input', e => {
+        sim.objU = parseInt(e.target.value, 10);
+        document.getElementById('obj-u-text').textContent = `${sim.objU}.0 cm`;
+      });
+      document.getElementById('btn-back-board').addEventListener('click', () => {
+        sim.backBoard = !sim.backBoard;
+        document.getElementById('btn-back-board').textContent = sim.backBoard ? '已放置镜后黑木板（点击撤去）' : '测试：在镜子后面放一块不透明黑木板！';
+      });
+      document.getElementById('slider-water-d').addEventListener('input', e => {
+        sim.waterD = parseInt(e.target.value, 10);
+        document.getElementById('water-d-text').textContent = `${(sim.waterD * 0.1).toFixed(1)} m`;
+      });
+
+      // 模块 2 控件
+      document.getElementById('slider-candle-b').addEventListener('input', e => {
+        sim.candleB = parseInt(e.target.value, 10);
+        document.getElementById('candle-b-text').textContent = `${sim.candleB}.0 cm`;
+      });
+      document.getElementById('btn-exp-glass').addEventListener('click', () => {
+        sim.useGlass = !sim.useGlass;
+        document.getElementById('btn-exp-glass').textContent = sim.useGlass ? '当前：透明玻璃板 ✅' : '当前：不透明平面镜 ❌';
+      });
+      document.getElementById('btn-exp-tilt').addEventListener('click', () => {
+        sim.tiltGlass = !sim.tiltGlass;
+        const btn = document.getElementById('btn-exp-tilt');
+        btn.textContent = sim.tiltGlass ? '玻璃板倾斜：开 ❌' : '玻璃板倾斜：关';
+        btn.classList.toggle('bg-rose-600', sim.tiltGlass);
+        btn.classList.toggle('text-white', sim.tiltGlass);
+      });
+      document.getElementById('btn-exp-screen').addEventListener('click', () => {
+        sim.showScreen = !sim.showScreen;
+        const btn = document.getElementById('btn-exp-screen');
+        btn.textContent = sim.showScreen ? 'b处放光屏：开（空白）' : 'b处放光屏：关';
+        btn.classList.toggle('bg-amber-500', sim.showScreen);
+        btn.classList.toggle('text-white', sim.showScreen);
+      });
+      document.getElementById('btn-exp-env').addEventListener('click', () => {
+        sim.darkEnv = !sim.darkEnv;
+        document.getElementById('btn-exp-env').textContent = sim.darkEnv ? '环境：较暗（清晰）' : '环境：明亮（像模糊）';
+      });
+
+      // 模块 3 控件
+      document.querySelectorAll('.life-btn').forEach(b => b.addEventListener('click', () => {
+        sim.lifeIdx = parseInt(b.dataset.life, 10); sim.lifeChosen = null; renderLifeUI();
+      }));
+      document.getElementById('btn-life-next-q').addEventListener('click', () => {
+        sim.lifeIdx = (sim.lifeIdx + 1) % lifeCases.length; sim.lifeChosen = null; renderLifeUI();
+      });
+
+      // 模块 4 控件
+      document.getElementById('btn-quiz-prev').addEventListener('click', () => { quiz.idx = Math.max(0, quiz.idx - 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-next').addEventListener('click', () => { quiz.idx = Math.min(9, quiz.idx + 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-submit').addEventListener('click', () => {
+        const left = quiz.answers.filter(a => a === null).length;
+        if (left > 0) {
+          document.getElementById('quiz-warn-text').textContent = `还有 ${left} 道题未选，确定现在交卷吗？`;
+          document.getElementById('quiz-warn').classList.remove('hidden');
+        } else { quiz.submitted = true; renderQuizUI(); }
+      });
+      document.getElementById('btn-quiz-force-submit').addEventListener('click', () => {
+        document.getElementById('quiz-warn').classList.add('hidden');
+        quiz.submitted = true; renderQuizUI();
+      });
+      document.getElementById('btn-quiz-adaptive').addEventListener('click', () => {
+        quiz.round++; generateQuizRound(quiz.weakTopics); renderQuizUI();
+      });
+
+      // 主渲染循环
+      let rafId = null;
+      function loop() {
+        sim.t++;
+        ctx.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0);
+        ctx.clearRect(0, 0, sim.cssW, sim.cssH);
+
+        const scale = Math.min(sim.cssW / VW, sim.cssH / VH);
+        ctx.translate((sim.cssW - VW * scale) / 2, (sim.cssH - VH * scale) / 2);
+        ctx.scale(scale, scale);
+
+        if (sim.tab === 'props') drawPropsScene();
+        else if (sim.tab === 'exp') drawExpScene();
+        else if (sim.tab === 'life') drawLifeScene(lifeCases[sim.lifeIdx].scene, sim.lifeChosen !== null);
+        else if (sim.tab === 'quiz' && quiz.items.length > 0) drawLifeScene(quiz.items[quiz.idx].scene, quiz.submitted);
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        sim.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sim.cssW = Math.max(280, Math.floor(rect.width));
+        sim.cssH = Math.max(210, Math.floor(rect.height));
+        canvas.width = Math.floor(sim.cssW * sim.dpr);
+        canvas.height = Math.floor(sim.cssH * sim.dpr);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        switchTab('props');
+        if (rafId) cancelAnimationFrame(rafId);
+        loop();
+      });
+    })();
+  </script>
+</body>
+</html>

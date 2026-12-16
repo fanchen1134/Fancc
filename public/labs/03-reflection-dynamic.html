@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>光的反射难点动态问题 · 互动实验室 | 沪上物理贾老师</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 100%);
+      touch-action: manipulation;
+    }
+    .brand-badge { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); }
+    .tab-btn { transition: all 0.18s ease; }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32);
+    }
+    .bottom-nav-btn { transition: color 0.15s ease; }
+    .bottom-nav-btn.active { color: #2563eb; }
+    .bottom-nav-btn.active .nav-pill { background-color: #dbeafe; }
+    .pill-btn { transition: all 0.15s ease; }
+    .pill-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    .safe-bottom { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-6">
+  <!-- 顶部导航栏：手机紧凑单行，平板/桌面展示完整标签 -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="brand-badge text-white pl-1 pr-2.5 sm:pr-3 py-1 rounded-full shadow-sm flex items-center gap-2 shrink-0">
+          <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover bg-white p-0.5 ring-2 ring-white/80 shrink-0" />
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">沪上物理贾老师</div>
+            <div class="text-[10px] text-sky-100 hidden sm:block">初中物理 · 光学动态专攻</div>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base lg:text-lg font-bold text-slate-900 truncate">光的反射 · 难点动态问题</h1>
+          <p class="text-[11px] text-slate-500 hidden lg:block truncate">必会角度关系 → 镜子平移/转动打目标 → 生活实例一问一答 → 10题全对通关</p>
+        </div>
+      </div>
+
+      <span id="mobile-stage-pill" class="md:hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+        1/4 角度基础
+      </span>
+
+      <nav class="hidden md:flex items-center gap-1.5 shrink-0" aria-label="教学模块切换">
+        <button type="button" data-tab="base" class="tab-btn active px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          一、必会角度
+        </button>
+        <button type="button" data-tab="dynamic" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          二、动态打目标
+        </button>
+        <button type="button" data-tab="life" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          三、生活问答
+        </button>
+        <button type="button" data-tab="quiz" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          四、10题闯关
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体自适应容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 lg:px-5 py-3 sm:py-4 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+    <!-- 左侧/顶部：动态光学可视化画布 -->
+    <section id="canvas-section" class="md:col-span-6 lg:col-span-7 flex flex-col gap-2.5 md:sticky md:top-16 z-20">
+      <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden relative">
+        <!-- 图例栏 -->
+        <div class="px-3 py-1.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div class="flex items-center gap-2.5 sm:gap-3 text-slate-300 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 bg-amber-400 rounded inline-block"></span>入射光线</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 bg-emerald-400 rounded inline-block"></span>反射光线</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 border-t-2 border-dashed border-sky-400 inline-block"></span>法线</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>墙上目标</span>
+          </div>
+          <button id="btn-pin-canvas" type="button" class="md:hidden shrink-0 px-2 py-0.5 rounded-md bg-slate-800 text-sky-300 border border-slate-700 font-semibold text-[11px]">
+            吸顶：关
+          </button>
+        </div>
+
+        <!-- 等比缩放光学画布 -->
+        <div id="canvas-container" class="canvas-stage relative w-full h-[245px] sm:h-[305px] md:h-[375px] lg:h-[450px]">
+          <canvas id="simCanvas" class="w-full h-full block"></canvas>
+          <div id="canvas-badge-hint" class="pointer-events-none select-none absolute top-2 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/75 text-[10px] sm:text-[11px] text-sky-300 border border-slate-700/70">
+            实时光路：必会角度关系
+          </div>
+          <!-- 右下角贾老师个人徽章 -->
+          <div class="pointer-events-none select-none absolute bottom-2 right-2 flex items-center gap-1.5 bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 rounded-full pl-1 pr-2.5 py-0.5 shadow-lg">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover bg-white p-0.5 shrink-0" />
+            <div class="leading-tight">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-100">沪上物理贾老师</div>
+              <div class="text-[9px] text-sky-300 hidden sm:block">光学动态实验室</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部光路辅助控制栏 -->
+        <div class="px-2.5 sm:px-3.5 py-2 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+          <div class="flex items-center gap-2.5">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none min-h-[36px]">
+              <input id="chk-ghost" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-blue-500" />
+              <span class="text-[11px] sm:text-xs">显示初始虚线对比</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none min-h-[36px]">
+              <input id="chk-normal" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-blue-500" />
+              <span class="text-[11px] sm:text-xs">显示法线与角度</span>
+            </label>
+          </div>
+          <button id="btn-reset-all" type="button" class="min-h-[36px] px-3 py-1 rounded-xl bg-slate-800 active:scale-95 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium">
+            重置位置
+          </button>
+        </div>
+      </div>
+
+      <!-- 实时角度与光斑仪表盘 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h1-lbl" class="text-[11px] text-slate-500 font-medium truncate">入射角 i / 反射角 r</div>
+          <div id="h1-val" class="mt-0.5 text-sm sm:text-base font-bold text-amber-600 truncate">60° / 60°</div>
+          <div id="h1-sub" class="text-[11px] text-slate-500 truncate">反射角 = 入射角</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h2-lbl" class="text-[11px] text-slate-500 font-medium truncate">与平面镜夹角</div>
+          <div id="h2-val" class="mt-0.5 text-sm sm:text-base font-bold text-blue-600 truncate">30°</div>
+          <div id="h2-sub" class="text-[11px] text-slate-500 truncate">入射角 + 镜面夹角 = 90°</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h3-lbl" class="text-[11px] text-slate-500 font-medium truncate">两光线夹角 / 偏转</div>
+          <div id="h3-val" class="mt-0.5 text-sm sm:text-base font-bold text-emerald-600 truncate">改变 60°</div>
+          <div id="h3-sub" class="text-[11px] text-slate-500 truncate">180° - 2i</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h4-lbl" class="text-[11px] text-slate-500 font-medium truncate">打靶状态</div>
+          <div id="h4-val" class="mt-0.5 text-sm sm:text-base font-bold text-slate-900 truncate">基础角度演示</div>
+          <div id="h4-sub" class="text-[11px] text-slate-500 truncate">心里有图即可秒杀</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧/下方：教学交互面板 -->
+    <aside class="md:col-span-6 lg:col-span-5 flex flex-col gap-3">
+      <!-- ================= 模块 1：动态问题必会基础知识 ================= -->
+      <div id="panel-base" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">一、动态问题必会角度基础</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">心里有图</span>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <span class="font-bold text-slate-700">调节入射角 i（同步看镜面夹角与偏转角）</span>
+            <span id="base-i-text" class="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg">60°</span>
+          </div>
+          <input id="slider-base-i" type="range" min="0" max="80" step="5" value="60" class="w-full" />
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-bpreset="0" class="bpreset-btn min-h-[38px] py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold active:scale-95">0° 垂直</button>
+            <button type="button" data-bpreset="30" class="bpreset-btn min-h-[38px] py-1 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-bold active:scale-95">30°</button>
+            <button type="button" data-bpreset="45" class="bpreset-btn min-h-[38px] py-1 rounded-lg bg-white text-slate-700 border border-slate-300 text-xs font-bold active:scale-95">45°</button>
+            <button type="button" data-bpreset="60" class="bpreset-btn min-h-[38px] py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold active:scale-95">60° 原图</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950 space-y-1.5 leading-relaxed">
+          <div class="font-bold text-blue-800">做动态题前必须烂熟的 6 条角度铁律：</div>
+          <div>1. 入射角、反射角都是<strong>与法线的夹角</strong>，且<strong>反射角 = 入射角</strong>；</div>
+          <div>2. 法线垂直反射面 → <strong>入射角 + 与镜面夹角 = 90°</strong>；</div>
+          <div>3. 入射光线与反射光线总夹角 = <strong>2i</strong>；传播方向改变 = <strong>180° - 2i</strong>（如 i=60° 时改变 60°）；</div>
+          <div class="text-rose-700 font-semibold">4. 垂直入射：反射角 = 入射角 = 0°，传播方向改变 <strong>180°</strong>！</div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 2：核心动态问题（入射光不动，如何射到墙上目标！） ================= -->
+      <div id="panel-dynamic" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">二、动态打目标（入射光不动）</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">难点突破</span>
+        </div>
+
+        <!-- 切换方法 1：镜子平移 vs 方法 2：镜子转动 -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-dmode="shift" class="dmode-btn pill-btn active min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            方法 1：镜子平移
+          </button>
+          <button type="button" data-dmode="rotate" class="dmode-btn pill-btn min-h-[46px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold">
+            方法 2：镜子转动
+          </button>
+        </div>
+
+        <!-- 方法 1：镜子平移控制台 -->
+        <div id="dmode-shift-box" class="space-y-2.5">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs sm:text-sm">
+                <span class="font-bold text-blue-700">镜子上下平移 Δy（向上为正）</span>
+                <span id="dy-text" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg">0 px</span>
+              </div>
+              <input id="slider-dy" type="range" min="-35" max="75" step="1" value="0" class="w-full" />
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center text-xs sm:text-sm">
+                <span class="font-bold text-slate-700">镜子左右平移 Δx（验证光斑不动！）</span>
+                <span id="dx-text" class="font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg">0 px</span>
+              </div>
+              <input id="slider-dx" type="range" min="-50" max="50" step="2" value="0" class="w-full" />
+            </div>
+            <button id="btn-auto-shift" type="button" class="w-full min-h-[42px] py-2 px-3 rounded-xl bg-emerald-600 active:scale-[0.98] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+              🎯 一键平移命中墙上目标（镜子上移）
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed">
+            <strong>平移铁律：</strong>镜子<strong>上下/左右平移</strong>绝不改变入射角、反射角大小！镜子<strong>上移</strong>时，反射光线平行上移，光斑上移命中目标；<strong>左右平移</strong>（只要仍照到镜面），光斑纹丝不动！
+          </div>
+        </div>
+
+        <!-- 方法 2：镜子转动控制台 -->
+        <div id="dmode-rotate-box" class="space-y-2.5 hidden">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <span class="font-bold text-rose-700">绕入射点 O 转动镜子（正=顺时针，负=逆时针）</span>
+              <span id="rot-text" class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg">0°</span>
+            </div>
+            <input id="slider-rot" type="range" min="-20" max="24" step="1" value="0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 font-semibold">
+              <span>← 逆时针（光斑下移）</span><span>顺时针（光斑上移）→</span>
+            </div>
+            <button id="btn-auto-rot" type="button" class="w-full min-h-[42px] py-2 px-3 rounded-xl bg-emerald-600 active:scale-[0.98] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+              🎯 一键转动命中墙上目标（顺时针转！）
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950 leading-relaxed space-y-1">
+            <div><strong>贾老师“心里有图”秒杀思路：</strong></div>
+            <div>入射光不变，要让光斑上移射到目标 → 入射光与反射光的<strong>总夹角（2i）变小</strong> → 入射角 i 变小 → <strong>入射光与镜面夹角变大</strong> → 镜子必须<strong>顺时针转动</strong>！</div>
+            <div class="text-rose-700 font-bold">• 倍角规律：镜子转 α，法线转 α，反射光线同向转 2α！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 3：生活实例与考场变形一问一答 ================= -->
+      <div id="panel-life" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">三、生活实例 · 变形一问一答</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">模型转化</span>
+        </div>
+
+        <div id="life-tabs" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" data-life="0" class="life-btn pill-btn active min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">1. 激光水位仪</button>
+          <button type="button" data-life="1" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">2. 镜子照井底</button>
+          <button type="button" data-life="2" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">3. 光杠杆放大</button>
+          <button type="button" data-life="3" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">4. 左右移镜子</button>
+          <button type="button" data-life="4" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">5. 目标在下方</button>
+          <button type="button" data-life="5" class="life-btn pill-btn min-h-[42px] py-2 px-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold">6. 阳光西斜</button>
+        </div>
+
+        <div id="life-model-tag" class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl">
+          对应动态模型：平面镜上下平移
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-9 h-9 rounded-full bg-white p-0.5 border border-blue-200 shrink-0" />
+            <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div class="font-bold text-blue-700 text-[11px] mb-1">贾老师提问（轻点下方选项作答）：</div>
+              <span id="life-q-text"></span>
+            </div>
+          </div>
+
+          <div id="life-opts" class="grid grid-cols-1 gap-2"></div>
+
+          <div id="life-reply" class="hidden p-3 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div id="life-reply-title" class="font-bold mb-1"></div>
+            <p id="life-reply-text" class="text-slate-700"></p>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center gap-2">
+          <span id="life-step-indicator" class="text-xs text-slate-500 font-medium">实例 1 / 6</span>
+          <button id="btn-life-next-q" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 active:scale-[0.98] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">
+            下一个生活实例 →
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 模块 4：10题闯关（交卷前不给答案，错题自适应重练至全对） ================= -->
+      <div id="panel-quiz" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-slate-900">四、10题闯关</h2>
+            <span id="quiz-round-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">第 1 轮</span>
+          </div>
+          <span id="quiz-status-badge" class="text-xs font-bold text-amber-600 shrink-0">已答 0 / 10</span>
+        </div>
+
+        <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div id="quiz-tag" class="text-[11px] font-bold text-blue-600 mb-1">考点</div>
+          <p id="quiz-question" class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <div id="quiz-options" class="space-y-2"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-quiz-prev" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 active:scale-95 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">← 上题</button>
+          <button id="btn-quiz-submit" type="button" class="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-emerald-600 active:scale-[0.98] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+            交卷并统一批改
+          </button>
+          <button id="btn-quiz-next" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">下题 →</button>
+        </div>
+
+        <div id="quiz-warn" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-900 flex items-center justify-between gap-2">
+          <span id="quiz-warn-text"></span>
+          <button id="btn-quiz-force-submit" type="button" class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs">确认交卷</button>
+        </div>
+
+        <div id="quiz-result-box" class="hidden space-y-2.5">
+          <div id="quiz-summary-card" class="p-3.5 rounded-xl border space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div id="quiz-final-score" class="text-base font-bold"></div>
+              <span id="quiz-mastery-pill" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold shrink-0"></span>
+            </div>
+            <p id="quiz-weak-info" class="text-xs sm:text-sm leading-relaxed"></p>
+            <button id="btn-quiz-adaptive" type="button" class="w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 active:scale-[0.98] hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+              侧重错题知识点，重新生成 10 道强化题！
+            </button>
+          </div>
+
+          <div id="quiz-explain-card" class="p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="quiz-exp-status" class="font-bold text-sm"></span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 shrink-0">
+                <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full bg-white" />
+                沪上物理贾老师解析
+              </span>
+            </div>
+            <p id="quiz-exp-text" class="text-slate-700"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时讲解卡 -->
+      <div id="panel-note" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-blue-600 inline-block"></span>
+            <h3 class="text-sm font-bold text-slate-900">贾老师现场点拨</h3>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 pl-1 pr-2 py-0.5 rounded-full border border-blue-100">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full object-cover bg-white" />
+            <span>沪上物理贾老师</span>
+          </span>
+        </div>
+        <p id="note-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 手机端底部原生导航栏 -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom" aria-label="手机底部导航">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button type="button" data-tab="base" class="bottom-nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">必会角度</span>
+      </button>
+      <button type="button" data-tab="dynamic" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">动态打靶</span>
+      </button>
+      <button type="button" data-tab="life" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">生活问答</span>
+      </button>
+      <button type="button" data-tab="quiz" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">10题闯关</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvas-container');
+      const canvasSection = document.getElementById('canvas-section');
+
+      const VW = 700;
+      const VH = 420;
+
+      // 动态打目标几何常量（严格还原 PDF 第 1 页原图：左墙 + 目标 + 右上激光笔 + 底部水平镜）
+      const WALL_X = 148;
+      const BASE_MIRROR_Y = 344;
+      const BASE_O_X = 365;
+      const BASE_INC_DEG = 56; // 激光与法线夹角 56°（初始光斑在目标下方，便于演示上移/顺时针转！）
+      const TARGET_Y = 98;     // 左墙上的目标位置（清晰高于初始光斑！）
+
+      const sim = {
+        tab: 'base',       // 'base' | 'dynamic' | 'life' | 'quiz'
+        showGhost: true,
+        showNormal: true,
+        pinMobile: false,
+        cssW: 700,
+        cssH: 420,
+        dpr: 1,
+        t: 0,
+        // 模块 1
+        baseI: 60,
+        // 模块 2
+        dMode: 'shift',    // 'shift' | 'rotate'
+        dy: 0,             // 镜子上移像素（向上为正）
+        dx: 0,             // 镜子左右平移像素
+        rotDeg: 0,         // 镜子绕 O 顺时针转动角度（正=顺时针）
+        // 模块 3
+        lifeIdx: 0,
+        lifeChosen: null
+      };
+
+      const tabLabels = {
+        base: '1/4 角度基础',
+        dynamic: '2/4 动态打靶',
+        life: '3/4 生活问答',
+        quiz: '4/4 10题闯关'
+      };
+
+      // ========================
+      // 6 个生活实例变形互动一问一答
+      // ========================
+      const lifeCases = [
+        {
+          name: '激光液面监测仪（水位上升）',
+          modelTag: '对应模型：平面镜向上平移（不改变入射角与反射角！）',
+          scene: 'waterlevel',
+          q: '一束激光以固定角度斜射向平静水面，反射光在上方光屏上形成一个光斑。当水位上升时，光斑如何移动？入射角变不变？',
+          opts: ['光斑向左（靠近光源侧）移动，入射角不变！', '光斑向右移动，入射角变大', '光斑不动，入射角变小'],
+          ans: 0,
+          explain: '水位上升 = 平面镜向上平移！平移绝不改变入射角和反射角，反射光线平行向上/向左平移，所以光斑向光源一侧（左）移动！'
+        },
+        {
+          name: '用平面镜把斜射的太阳光竖直照进深井',
+          modelTag: '对应模型：入射光与反射光夹角 = 2i → 找法线即角平分线',
+          scene: 'well',
+          q: '太阳光与水平面成 30° 角斜射下来，要用一块平面镜把阳光“竖直向下”反射到深井井底，则平面镜与水平面的夹角应为？',
+          opts: ['30°', '60°（入射与反射夹角 120°，入射角 60°！）', '45°'],
+          ans: 1,
+          explain: '太阳光与水平成 30°，则与竖直向下方向夹角 = 90° + 30° = 120°！入射角 i = 120°/2 = 60°，法线与竖直成 60°，镜面与法线垂直，故镜面与水平夹角 = 60°！'
+        },
+        {
+          name: '光杠杆（微小形变放大仪）',
+          modelTag: '对应模型：镜子转 α，反射光线转 2α 的倍角放大效应',
+          scene: 'lever',
+          q: '实验室常用“光杠杆”测桌面极其微小的弯曲：当桌面带动小平面镜顺时针偏转 2° 时，反射激光束将偏转多少度？',
+          opts: ['顺时针偏转 2°', '顺时针偏转 4°（反射光线转 2α！）', '逆时针偏转 2°'],
+          ans: 1,
+          explain: '黄金倍角规律：入射光不动，镜子转 α，法线转 α，反射光线同方向转 2α！所以镜转 2°，反射光顺时针转 4°！'
+        },
+        {
+          name: '入射光不动，把水平平面镜左右平移',
+          modelTag: '高频易错坑：左右平移（光束仍照镜面）光斑纹丝不动！',
+          scene: 'shift_x',
+          q: '激光笔斜照在水平长平面镜上，反射光在左墙形成光斑。现在保持激光笔不动，将平面镜水平向右平移 3 cm（光仍照在镜面上），墙上光斑会？',
+          opts: ['向上移动', '向下移动', '纹丝不动（入射点位置与角度均未变！）'],
+          ans: 2,
+          explain: '只要激光仍照在镜面上，水平左右平移平面镜，入射点 O 的空间坐标和镜面倾斜度都没变，所以反射光线和光斑完全不动！'
+        },
+        {
+          name: '反向变式：墙上目标在原光斑的“下方”！',
+          modelTag: '对应模型：镜子下移 或 镜子逆时针转动',
+          scene: 'target_low',
+          q: '激光笔从右上斜射向底部水平镜，反射光打在左墙上。若要让光斑“向下”移动到更低的目标，下列哪种操作可行？',
+          opts: ['镜子向上平移，或顺时针转动', '镜子向下平移，或逆时针转动！', '镜子左右平移'],
+          ans: 1,
+          explain: '要让光斑下移：① 镜子下移（反射光平行下移）；② 镜子逆时针转动（入射光与镜面夹角变小，总夹角 2i 变大，反射光向下偏转）！'
+        },
+        {
+          name: '下午太阳西斜，入射角增大 10°',
+          modelTag: '对应模型：反射光方向不变，入射光转 β → 镜子只需同向转 β/2',
+          scene: 'sunset',
+          q: '阳光射向固定平面镜照亮室内某点。一段时间后太阳落低，入射光线顺时针转过 10°。若仍要让反射光射向室内原处，平面镜应？',
+          opts: ['顺时针转 10°', '顺时针转 5°（入射光与反射光夹角变 10°，镜转一半！）', '逆时针转 10°'],
+          ans: 1,
+          explain: '太阳光顺时针转 10°，要让反射光不动，法线（角平分线）只需顺时针转 10°÷2 = 5°，因此垂直于法线的平面镜也顺时针转 5°！'
+        }
+      ];
+
+      // ========================
+      // 20 道精选题库（5 大动态考点，支持错题自适应重生成 10 道题直至全对）
+      // ========================
+      const topicNames = {
+        angle: '必会角度与偏转计算',
+        shift: '镜子平移与水位升降',
+        rotate: '镜子顺/逆时针转动打靶',
+        double: '倍角规律(镜转α光转2α)',
+        life: '生活综合变形应用'
+      };
+
+      const questionBank = [
+        // angle
+        { id: 1, topic: 'angle', scene: 'base_60', q: '一束光以 60° 入射角射向平面镜，则入射光线与镜面夹角、光的传播方向改变角度分别是（ ）', opts: ['A. 60° 和 60°', 'B. 30° 和 60°', 'C. 30° 和 120°', 'D. 60° 和 120°'], ans: 1, exp: '入射角 + 与镜面夹角 = 90°，故镜面夹角为 30°；光的传播方向改变 180° - 2×60° = 60°！' },
+        { id: 2, topic: 'angle', scene: 'base_0', q: '光线垂直射向平面镜时，反射角大小及光的传播方向改变的角度分别是（ ）', opts: ['A. 90° 和 90°', 'B. 0° 和 90°', 'C. 0° 和 180°', 'D. 90° 和 180°'], ans: 2, exp: '垂直入射时光线与法线重合，r = i = 0°，原路返回，传播方向改变 180°！' },
+        { id: 3, topic: 'angle', scene: 'base_30', q: '若入射光线与平面镜的夹角增大 15°，则反射光线与入射光线的夹角将（ ）', opts: ['A. 增大 15°', 'B. 增大 30°', 'C. 减小 30°', 'D. 减小 15°'], ans: 2, exp: '入射光线与镜面夹角增大 15° → 入射角 i 减小 15° → 反射角 r 也减小 15° → 两光线夹角 2i 减小 30°！' },
+        { id: 4, topic: 'angle', scene: 'base_45', q: '若要使反射光线与入射光线互相垂直，则入射光线与平面镜的夹角应为（ ）', opts: ['A. 90°', 'B. 45°', 'C. 30°', 'D. 60°'], ans: 1, exp: '两光线垂直即 2i = 90°，得 i = 45°，因此与镜面夹角 = 90° - 45° = 45°。' },
+
+        // shift
+        { id: 5, topic: 'shift', scene: 'dyn_shift_up', q: '激光笔从右上斜射底部水平镜，反射光打在左墙上。要使光斑上移射到更高目标（不转动镜子），应将平面镜（ ）', opts: ['A. 向上平移', 'B. 向下平移', 'C. 向左平移', 'D. 向右平移'], ans: 0, exp: '镜子上移，入射点沿入射光线向右上移，反射光线平行上移，光斑上移击中目标！' },
+        { id: 6, topic: 'shift', scene: 'dyn_shift_up', q: '平面镜上下平移或左右平移时，入射角和反射角的大小变化情况是（ ）', opts: ['A. 上移变大，下移变小', 'B. 上移变小，下移变大', 'C. 均保持不变', 'D. 左右移会变大'], ans: 2, exp: '贾老师强调铁律：镜子的平移（上下、左右）绝不改变入射角、反射角的大小！' },
+        { id: 7, topic: 'shift', scene: 'waterlevel', q: '激光液面检测仪中，激光斜射向平静液面，反射光斑打在天花板光屏上。若水位下降，光斑将向（ ）移动（远离光源侧）', opts: ['A. 靠近光源一侧', 'B. 远离光源一侧，且反射角不变', 'C. 纹丝不动', 'D. 反射角变大'], ans: 1, exp: '水位下降 = 平面镜向下平移！入射角与反射角不变，反射光平行向远离光源侧平移！' },
+        { id: 8, topic: 'shift', scene: 'shift_x', q: '激光固定斜射在水平长平面镜上，在左墙形成光斑。将平面镜水平向左平移 2 cm（光束仍在镜面上），墙上光斑（ ）', opts: ['A. 上移 2 cm', 'B. 下移 2 cm', 'C. 保持不动', 'D. 消失'], ans: 2, exp: '水平左右平移不改变镜面所在直线，入射点位置和角度都不变，光斑纹丝不动！' },
+
+        // rotate
+        { id: 9, topic: 'rotate', scene: 'dyn_rot_cw', q: '激光笔从右上固定射向底部水平镜，反射光打在左墙。要让光斑上移击中上方目标（不平移镜子），应将镜子绕入射点（ ）', opts: ['A. 顺时针转动', 'B. 逆时针转动', 'C. 无论怎么转都一样', 'D. 只能平移不能转'], ans: 0, exp: '目标在上方 → 入射光与反射光总夹角减小 → 入射角减小 → 入射光与镜面夹角变大 → 镜子顺时针转！' },
+        { id: 10, topic: 'rotate', scene: 'target_low', q: '同上装置（激光从右上射向底部水平镜，反射打在左墙），若要让墙上光斑“向下”移动，镜子应绕入射点（ ）', opts: ['A. 顺时针转动', 'B. 逆时针转动', 'C. 向上平移', 'D. 向右平移'], ans: 1, exp: '光斑下移需要总夹角 2i 变大，即入射光与镜面夹角变小，故镜子应逆时针转动！' },
+        { id: 11, topic: 'rotate', scene: 'dyn_rot_cw', q: '当入射光线方向不变、平面镜顺时针转动使光斑上移时，入射角与镜面夹角的变化分别是（ ）', opts: ['A. 入射角变大，镜面夹角变小', 'B. 入射角变小，镜面夹角变大', 'C. 两者都变大', 'D. 两者都不变'], ans: 1, exp: '入射光与镜面夹角变大，因为两者之和恒为 90°，所以入射角必然变小！' },
+        { id: 12, topic: 'rotate', scene: 'dyn_rot_cw', q: '若平面镜不动，只把右上角的激光笔绕入射点顺时针转动（使入射光线更靠近法线），左墙上的光斑将（ ）', opts: ['A. 向上移动', 'B. 向下移动', 'C. 不动', 'D. 无法判断'], ans: 0, exp: '入射光靠近法线 → 入射角 i 减小 → 反射角 r 同步减小 → 反射光线也靠近法线（更陡），打在左墙更高处！' },
+
+        // double
+        { id: 13, topic: 'double', scene: 'lever', q: '保持入射光线不动，将平面镜绕入射点顺时针转动 10°，则反射光线将（ ）', opts: ['A. 顺时针转动 10°', 'B. 顺时针转动 20°', 'C. 逆时针转动 10°', 'D. 逆时针转动 20°'], ans: 1, exp: '黄金倍角规律：入射光不动，镜转 α，反射光线同方向转 2α！10°×2 = 20°！' },
+        { id: 14, topic: 'double', scene: 'lever', q: '入射光线不动，要使反射光线逆时针偏转 30°，则平面镜应绕入射点（ ）', opts: ['A. 逆时针转 30°', 'B. 逆时针转 15°', 'C. 顺时针转 15°', 'D. 顺时针转 60°'], ans: 1, exp: '逆用倍角规律：反射光线转 2α = 30°，则镜子只需同方向（逆时针）转 α = 15°！' },
+        { id: 15, topic: 'double', scene: 'lever', q: '一束光垂直射向平面镜，现保持入射光不变，将平面镜顺时针转动 15°，此时入射光线与反射光线的夹角变为（ ）', opts: ['A. 15°', 'B. 30°', 'C. 45°', 'D. 75°'], ans: 1, exp: '原本 i=0°，镜转 15° 后法线转 15°，入射角 i=15°，反射角 r=15°，两光线夹角 2i = 30°！' },
+        { id: 16, topic: 'double', scene: 'lever', q: '光杠杆测微小形变实验中，利用平面镜微小偏转来放大读数，核心依据是（ ）', opts: ['A. 光速很大', 'B. 镜面转 α 时反射光线转 2α，且光屏距离越远光斑位移越大', 'C. 漫反射规律', 'D. 平移改变反射角'], ans: 1, exp: '既利用了倍角偏转 2α，又利用长光臂将微小角度放大为清晰的光斑位移。' },
+
+        // life
+        { id: 17, topic: 'life', scene: 'well', q: '太阳光与水平面成 40° 角斜射下来，用平面镜将阳光竖直向下反射入井底，此时入射角为（ ）', opts: ['A. 40°', 'B. 50°', 'C. 65°', 'D. 130°'], ans: 2, exp: '入射光与竖直向下方向夹角 = 90° + 40° = 130°，因此入射角 i = 130° ÷ 2 = 65°！' },
+        { id: 18, topic: 'life', scene: 'sunset', q: '用平面镜把太阳光反射到教室黑板固定位置。过了一会儿太阳升高使入射光线逆时针转了 12°，要保持反射光位置不变，镜子应（ ）', opts: ['A. 逆时针转 6°', 'B. 顺时针转 6°', 'C. 逆时针转 12°', 'D. 不动'], ans: 0, exp: '反射光不动，入射光逆时针转 12°，则角平分线（法线）和镜面都只需逆时针转一半即 6°！' },
+        { id: 19, topic: 'life', scene: 'waterlevel', q: '池塘水面平静如镜，一束固定激光斜射向水面并在池边竖直墙上留下光斑。下了一场大雨后池水上涨，墙上光斑会（ ）', opts: ['A. 向上移动', 'B. 向下移动', 'C. 不动', 'D. 消失'], ans: 0, exp: '池水上涨 = 水平平面镜向上平移，反射光线平行上移，所以竖直墙上的光斑向上移动！' },
+        { id: 20, topic: 'life', scene: 'well', q: '汽车夜间行驶，车后远光灯水平射向车内平面后视镜。若司机微微向上仰调后视镜（绕水平轴转动 5°），反射光束将偏转（ ）', opts: ['A. 5°', 'B. 10°', 'C. 2.5°', 'D. 0°'], ans: 1, exp: '后方来光方向不变，后视镜转 5°，反射光线偏转 2×5° = 10° 避开司机眼睛！' }
+      ];
+
+      const quiz = { round: 1, items: [], answers: [], idx: 0, submitted: false, weakTopics: [] };
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function generateQuizRound(weakTopics = []) {
+        let picked = [];
+        if (weakTopics.length === 0) {
+          Object.keys(topicNames).forEach(tp => {
+            picked.push(...shuffle(questionBank.filter(q => q.topic === tp)).slice(0, 2));
+          });
+        } else {
+          const weakPool = shuffle(questionBank.filter(q => weakTopics.includes(q.topic)));
+          const otherPool = shuffle(questionBank.filter(q => !weakTopics.includes(q.topic)));
+          picked.push(...weakPool.slice(0, Math.min(7, weakPool.length)));
+          picked.push(...otherPool.slice(0, 10 - picked.length));
+          if (picked.length < 10) {
+            const rest = shuffle(questionBank.filter(q => !picked.includes(q)));
+            picked.push(...rest.slice(0, 10 - picked.length));
+          }
+        }
+        quiz.items = shuffle(picked).slice(0, 10);
+        quiz.answers = new Array(10).fill(null);
+        quiz.idx = 0;
+        quiz.submitted = false;
+        document.getElementById('quiz-warn').classList.add('hidden');
+      }
+
+      // ========================
+      // 通用光学绘图函数（虚拟画布 700 x 420）
+      // ========================
+      function drawRay(x1, y1, x2, y2, color, width = 3.5, withArrow = true, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color;
+        ctx.lineWidth = width; ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([6, 6]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        if (withArrow) {
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const h = 11;
+          ctx.beginPath();
+          ctx.moveTo(mx + h * 0.5 * Math.cos(ang), my + h * 0.5 * Math.sin(ang));
+          ctx.lineTo(mx - h * Math.cos(ang - 0.5), my - h * Math.sin(ang - 0.5));
+          ctx.lineTo(mx - h * Math.cos(ang + 0.5), my - h * Math.sin(ang + 0.5));
+          ctx.closePath(); ctx.fill();
+        }
+        if (!dashed) {
+          const p = (sim.t * 0.016) % 1;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * p, y1 + (y2 - y1) * p, 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBadge(x, y, text, color) {
+        ctx.save();
+        ctx.font = 'bold 12px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(text).width;
+        const bx = Math.max(tw / 2 + 10, Math.min(VW - tw / 2 - 10, x));
+        const by = Math.max(22, Math.min(VH - 22, y));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath(); ctx.roundRect(bx - tw / 2 - 6, by - 11, tw + 12, 22, 6); ctx.fill();
+        ctx.fillStyle = color;
+        ctx.fillText(text, bx, by);
+        ctx.restore();
+      }
+
+      function drawMirrorSeg(cx, cy, halfLen, rotRad, ghost = false) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rotRad);
+        ctx.strokeStyle = ghost ? 'rgba(148,163,184,0.35)' : '#cbd5e1';
+        ctx.lineWidth = ghost ? 2 : 4.5;
+        if (ghost) ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(-halfLen, 0); ctx.lineTo(halfLen, 0); ctx.stroke();
+        ctx.setLineDash([]);
+        if (!ghost) {
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+          for (let x = -halfLen + 8; x < halfLen; x += 14) {
+            ctx.beginPath(); ctx.moveTo(x, 2); ctx.lineTo(x - 8, 13); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // ========================
+      // 场景 1：必会角度基础
+      // ========================
+      function drawBaseScene(degOverride = null) {
+        const deg = degOverride !== null ? degOverride : sim.baseI;
+        const Ox = VW * 0.5, Oy = 326;
+        drawMirrorSeg(Ox, Oy, 240, 0, false);
+
+        const rad = (deg * Math.PI) / 180;
+        const R = 215;
+
+        if (sim.showNormal) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+          ctx.beginPath(); ctx.moveTo(Ox, Oy); ctx.lineTo(Ox, Oy - 240); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('法线 (⊥平面镜)', Ox, Oy - 252);
+          ctx.strokeRect(Ox, Oy - 14, 14, 14);
+          ctx.restore();
+        }
+
+        if (deg === 0) {
+          drawRay(Ox - 6, Oy - 205, Ox - 6, Oy, '#fbbf24', 4, true);
+          drawRay(Ox + 6, Oy, Ox + 6, Oy - 205, '#34d399', 4, true);
+          drawBadge(Ox - 82, Oy - 120, '垂直入射 i=0°', '#fbbf24');
+          drawBadge(Ox + 86, Oy - 120, '原路返回 r=0°', '#34d399');
+          drawBadge(Ox, Oy - 48, '传播方向改变 180°！', '#fda4af');
+        } else {
+          const Ax = Ox - R * Math.sin(rad), Ay = Oy - R * Math.cos(rad);
+          const Bx = Ox + R * Math.sin(rad), By = Oy - R * Math.cos(rad);
+          drawRay(Ax, Ay, Ox, Oy, '#fbbf24', 4, true);
+          drawRay(Ox, Oy, Bx, By, '#34d399', 4, true);
+          drawBadge(Ax, Ay - 16, '入射光线 A', '#fbbf24');
+          drawBadge(Bx, By - 16, '反射光线 B', '#34d399');
+
+          if (sim.showNormal) {
+            ctx.save();
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(Ox, Oy, 56, -Math.PI / 2 - rad, -Math.PI / 2); ctx.stroke();
+            ctx.strokeStyle = '#34d399';
+            ctx.beginPath(); ctx.arc(Ox, Oy, 56, -Math.PI / 2, -Math.PI / 2 + rad); ctx.stroke();
+            // 镜面夹角弧
+            ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(Ox, Oy, 36, Math.PI, Math.PI + (Math.PI / 2 - rad)); ctx.stroke();
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`i=${deg}°`, Ox - 42 * Math.sin(rad / 2) - 14, Oy - 72 * Math.cos(rad / 2));
+            ctx.fillStyle = '#6ee7b7';
+            ctx.fillText(`r=${deg}°`, Ox + 42 * Math.sin(rad / 2) + 14, Oy - 72 * Math.cos(rad / 2));
+            ctx.fillStyle = '#93c5fd'; ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(`${90 - deg}°`, Ox - 68, Oy - 12);
+            ctx.restore();
+          }
+        }
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('O', Ox, Oy + 18);
+
+        if (degOverride === null) {
+          const pAng = 90 - deg, dev = 180 - 2 * deg;
+          document.getElementById('canvas-badge-hint').textContent = `必会角度：i = r = ${deg}°，镜面夹角 ${pAng}°，偏转 ${dev}°`;
+          updateHUD('入射角 i / 反射角 r', `${deg}° / ${deg}°`, '反射角 = 入射角', '与平面镜夹角', `${pAng}°`, 'i + 镜面夹角 = 90°', '传播方向改变', `${dev}°`, deg === 0 ? '垂直入射改180°!' : `180° - 2×${deg}°`, '两光线总夹角', `${2 * deg}°`, '动态题核心抓手');
+          setNote(deg === 0
+            ? '垂直入射：入射角 = 反射角 = 0°，与平面镜夹角 90°，光线原路返回，传播方向改变 180°！'
+            : `记住联动规律：入射角 i = ${deg}°，与平面镜夹角 = ${pAng}°，两光线总夹角 2i = ${2 * deg}°，传播方向改变 ${dev}°！`);
+        }
+      }
+
+      // ========================
+      // 场景 2：动态打目标（严格还原 PDF 原图：左墙 + 目标 + 右上激光笔 + 底部镜子）
+      // ========================
+      function drawDynamicScene(override = null) {
+        const mode = override ? override.mode : sim.dMode;
+        const dy = override ? (override.dy || 0) : (mode === 'shift' ? sim.dy : 0);
+        const dx = override ? (override.dx || 0) : (mode === 'shift' ? sim.dx : 0);
+        const rotDeg = override ? (override.rotDeg || 0) : (mode === 'rotate' ? sim.rotDeg : 0);
+        const targetY = override && override.targetY ? override.targetY : TARGET_Y;
+
+        // 左侧竖直墙壁
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(WALL_X - 18, 36, 18, 336);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(WALL_X, 36); ctx.lineTo(WALL_X, 372); ctx.stroke();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+        for (let y = 44; y < 368; y += 14) {
+          ctx.beginPath(); ctx.moveTo(WALL_X - 2, y); ctx.lineTo(WALL_X - 14, y + 8); ctx.stroke();
+        }
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText('墙壁', WALL_X - 24, 62);
+
+        // 墙上红色靶心“目标”
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.arc(WALL_X, targetY, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fecdd3'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = '#fda4af'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'right';
+        ctx.fillText('目标 🎯', WALL_X - 14, targetY + 4);
+
+        // 固定激光笔（右上斜向左下，方向永远不变！）
+        const incRad = (BASE_INC_DEG * Math.PI) / 180; // 与竖直法线夹角 38°
+        // 入射方向单位向量（指向左下）
+        const inDx = -Math.sin(incRad);
+        const inDy = Math.cos(incRad);
+        const laserLen = 215;
+        const Lx = BASE_O_X - inDx * laserLen;
+        const Ly = BASE_MIRROR_Y - inDy * laserLen;
+
+        // 初始虚线对比光路（dy=0, rotDeg=0）
+        const baseWallY = BASE_MIRROR_Y - (BASE_O_X - WALL_X) / Math.tan(incRad);
+        if (sim.showGhost && (dy !== 0 || rotDeg !== 0)) {
+          drawMirrorSeg(BASE_O_X, BASE_MIRROR_Y, 125, 0, true);
+          drawRay(BASE_O_X, BASE_MIRROR_Y, WALL_X, baseWallY, 'rgba(52,211,153,0.35)', 2.5, false, true);
+          ctx.fillStyle = 'rgba(148,163,184,0.7)'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText('原光斑', WALL_X + 10, baseWallY + 4);
+        }
+
+        // 计算当前入射点 O 与反射光线
+        const curMirrorY = BASE_MIRROR_Y - dy;
+        let Ox = BASE_O_X;
+        let Oy = curMirrorY;
+        if (mode === 'shift') {
+          // 激光沿 (Lx, Ly) + t*(inDx, inDy) 与水平线 y = curMirrorY 求交
+          const tHit = (curMirrorY - Ly) / inDy;
+          Ox = Lx + tHit * inDx;
+          Oy = curMirrorY;
+        }
+        const mirrorCenterX = mode === 'shift' ? (BASE_O_X + dx) : BASE_O_X;
+        const rotRad = (rotDeg * Math.PI) / 180; // 顺时针为正（Canvas y轴向下，正角度即顺时针！）
+
+        // 绘制当前平面镜
+        drawMirrorSeg(mirrorCenterX, curMirrorY, 130, rotRad, false);
+
+        // 计算法线方向（初始向上 (0, -1)，顺时针转 rotRad → (sin(rotRad), -cos(rotRad))）
+        const nx = Math.sin(rotRad);
+        const ny = -Math.cos(rotRad);
+        // 反射定律向量公式：r = d - 2*(d·n)*n
+        const dot = inDx * nx + inDy * ny;
+        const refDx = inDx - 2 * dot * nx;
+        const refDy = inDy - 2 * dot * ny;
+
+        // 当前入射角（deg）
+        const curI = +(BASE_INC_DEG - rotDeg).toFixed(1);
+        const curMirrorAng = +(90 - curI).toFixed(1);
+
+        // 与左墙 x = WALL_X 求交
+        let wallY = Oy + ((WALL_X - Ox) / refDx) * refDy;
+        wallY = Math.max(24, Math.min(395, wallY));
+        const hit = Math.abs(wallY - targetY) <= 10;
+
+        // 画激光笔主体（外框沿光束方向，文字水平正向显示）
+        ctx.save();
+        ctx.translate(Lx, Ly);
+        ctx.rotate(Math.atan2(inDy, inDx));
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.roundRect(-42, -10, 48, 20, 5); ctx.fill();
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+        drawBadge(Lx + 38, Ly - 22, '激光笔(不动)', '#fbbf24');
+
+        // 法线
+        if (sim.showNormal) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+          ctx.beginPath(); ctx.moveTo(Ox, Oy); ctx.lineTo(Ox + nx * 135, Oy + ny * 135); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 入射光与反射光
+        drawRay(Lx, Ly, Ox, Oy, '#fbbf24', 4, true);
+        drawRay(Ox, Oy, WALL_X, wallY, hit ? '#22c55e' : '#34d399', 4, true);
+
+        // 当前墙上光斑
+        ctx.fillStyle = hit ? '#22c55e' : '#fde047';
+        ctx.beginPath(); ctx.arc(WALL_X, wallY, hit ? 11 : 7, 0, Math.PI * 2); ctx.fill();
+        if (hit) {
+          drawBadge(WALL_X + 86, targetY, '🎯 精准命中目标！', '#4ade80');
+        } else {
+          drawBadge(WALL_X + 64, wallY, '当前光斑', '#fde047');
+        }
+
+        if (!override) {
+          document.getElementById('canvas-badge-hint').textContent = mode === 'shift'
+            ? `平移模式：上移 ${dy}px，左右 ${dx}px（入射角始终 ${BASE_INC_DEG}°！）`
+            : `转动模式：镜子${rotDeg >= 0 ? '顺时针' : '逆时针'}转 ${Math.abs(rotDeg)}°，反射光转 ${Math.abs(rotDeg * 2)}°`;
+          updateHUD(
+            '入射角 i / 反射角 r', `${curI}° / ${curI}°`, mode === 'shift' ? '平移绝不改变角度！' : `随镜子顺转减小 ${rotDeg}°`,
+            '入射光与镜面夹角', `${curMirrorAng}°`, mode === 'rotate' ? (rotDeg > 0 ? '夹角变大 → 顺时针！' : '夹角变小 → 逆时针') : '保持不变',
+            '两光线总夹角 2i', `${(curI * 2).toFixed(0)}°`, mode === 'rotate' ? `反射光偏转 ${Math.abs(rotDeg * 2)}°` : '反射光平行移动',
+            '打靶结果', hit ? '🎯 命中目标！' : (wallY > targetY ? '光斑偏低' : '光斑偏高'), hit ? '完美掌握套路！' : '继续调节滑块'
+          );
+          setNote(mode === 'shift'
+            ? `镜子平移演示：无论上下还是左右平移，入射角始终等于 ${BASE_INC_DEG}°！向上平移镜子时反射光平行上移命中目标；左右平移时（光仍照镜面）光斑纹丝不动！`
+            : `镜子转动演示：当前镜子${rotDeg >= 0 ? '顺时针' : '逆时针'}转动 ${Math.abs(rotDeg)}°，入射光与镜面夹角变为 ${curMirrorAng}°，入射角变为 ${curI}°，反射光线同向转过 ${Math.abs(rotDeg * 2)}°！`
+          );
+        }
+      }
+
+      // ========================
+      // 场景 3：生活实例与题库场景分发
+      // ========================
+      function drawLifeScene(sceneKey, reveal = true) {
+        if (sceneKey === 'base_60') { drawBaseScene(60); return; }
+        if (sceneKey === 'base_0') { drawBaseScene(0); return; }
+        if (sceneKey === 'base_30') { drawBaseScene(30); return; }
+        if (sceneKey === 'base_45') { drawBaseScene(45); return; }
+        if (sceneKey === 'dyn_shift_up') { drawDynamicScene({ mode: 'shift', dy: reveal ? 42 : 0 }); return; }
+        if (sceneKey === 'shift_x') { drawDynamicScene({ mode: 'shift', dy: 0, dx: reveal ? 32 : 0 }); return; }
+        if (sceneKey === 'dyn_rot_cw') { drawDynamicScene({ mode: 'rotate', rotDeg: reveal ? 12 : 0 }); return; }
+        if (sceneKey === 'target_low') { drawDynamicScene({ mode: 'rotate', rotDeg: reveal ? -10 : 0, targetY: 255 }); return; }
+
+        if (sceneKey === 'waterlevel') {
+          const rise = reveal ? 44 : 0;
+          const wy = 320 - rise;
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.35)'; ctx.fillRect(60, wy, 580, 380 - wy);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(60, wy); ctx.lineTo(640, wy); ctx.stroke();
+          // 顶部光屏
+          ctx.fillStyle = '#475569'; ctx.fillRect(100, 48, 500, 12);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('上方光电光屏', 350, 40);
+          // 激光从左上斜射
+          const Ox = 310 - rise;
+          drawRay(110, 120, Ox, wy, '#fbbf24', 3.8, true);
+          drawRay(Ox, wy, Ox + (wy - 60), 60, '#34d399', 3.8, true);
+          if (reveal) {
+            drawRay(310, 320, 310 + 260, 60, 'rgba(148,163,184,0.35)', 2, false, true);
+            drawBadge(350, 96, '水位上升 = 镜子上移 → 光斑向左移，入射角不变！', '#fde047');
+          }
+        } else if (sceneKey === 'well') {
+          // 竖直深井 + 斜射太阳光
+          ctx.fillStyle = '#334155'; ctx.fillRect(280, 220, 16, 175); ctx.fillRect(404, 220, 16, 175);
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('深井', 350, 375);
+          const Ox = 350, Oy = 185;
+          drawMirrorSeg(Ox, Oy, 68, Math.PI / 3, false);
+          drawRay(140, 64, Ox, Oy, '#fbbf24', 4, true);
+          drawRay(Ox, Oy, Ox, 380, '#34d399', 4, true);
+          if (reveal) drawBadge(515, 130, '总夹角 120° → 入射角 60°', '#fde047');
+        } else if (sceneKey === 'lever') {
+          const rot = reveal ? 0.14 : 0;
+          const Ox = 250, Oy = 300;
+          drawMirrorSeg(Ox, Oy, 75, rot, false);
+          drawRay(250, 90, Ox, Oy, '#fbbf24', 4, true);
+          const outAng = -Math.PI / 2 + rot * 2;
+          drawRay(Ox, Oy, Ox + 260 * Math.cos(outAng), Oy + 260 * Math.sin(outAng), '#34d399', 4, true);
+          if (reveal) drawBadge(470, 145, '镜转 α → 反射光同向转 2α！', '#fde047');
+        } else {
+          // sunset 阳光西斜
+          const Ox = 350, Oy = 310;
+          const rot = reveal ? 0.12 : 0;
+          drawMirrorSeg(Ox, Oy, 110, rot, false);
+          drawRay(150, reveal ? 150 : 110, Ox, Oy, '#fbbf24', 4, true);
+          drawRay(Ox, Oy, 540, 130, '#34d399', 4, true);
+          if (reveal) drawBadge(350, 82, '入射光转 β，反射光不动 → 镜子只需同向转 β/2！', '#fde047');
+        }
+      }
+
+      function updateHUD(l1, v1, s1, l2, v2, s2, l3, v3, s3, l4, v4, s4) {
+        document.getElementById('h1-lbl').textContent = l1; document.getElementById('h1-val').textContent = v1; document.getElementById('h1-sub').textContent = s1;
+        document.getElementById('h2-lbl').textContent = l2; document.getElementById('h2-val').textContent = v2; document.getElementById('h2-sub').textContent = s2;
+        document.getElementById('h3-lbl').textContent = l3; document.getElementById('h3-val').textContent = v3; document.getElementById('h3-sub').textContent = s3;
+        document.getElementById('h4-lbl').textContent = l4; document.getElementById('h4-val').textContent = v4; document.getElementById('h4-sub').textContent = s4;
+      }
+      function setNote(txt) { document.getElementById('note-text').textContent = txt; }
+
+      // ========================
+      // 生活问答与 10 题闯关 UI
+      // ========================
+      function renderLifeUI() {
+        const lc = lifeCases[sim.lifeIdx];
+        document.querySelectorAll('.life-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.life, 10) === sim.lifeIdx));
+        document.getElementById('life-model-tag').textContent = lc.modelTag;
+        document.getElementById('life-q-text').textContent = lc.q;
+        document.getElementById('life-step-indicator').textContent = `实例 ${sim.lifeIdx + 1} / ${lifeCases.length}`;
+        document.getElementById('canvas-badge-hint').textContent = `生活变形 ${sim.lifeIdx + 1}：${lc.name}`;
+
+        const wrap = document.getElementById('life-opts');
+        wrap.innerHTML = '';
+        lc.opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          let cls = 'w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all active:scale-[0.99] ';
+          if (sim.lifeChosen === null) cls += 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-800';
+          else if (i === lc.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800';
+          else if (i === sim.lifeChosen) cls += 'bg-rose-50 border-rose-400 text-rose-700';
+          else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          btn.className = cls;
+          btn.addEventListener('click', () => { sim.lifeChosen = i; renderLifeUI(); });
+          wrap.appendChild(btn);
+        });
+
+        const rep = document.getElementById('life-reply');
+        if (sim.lifeChosen !== null) {
+          rep.classList.remove('hidden');
+          const ok = sim.lifeChosen === lc.ans;
+          rep.className = ok ? 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-xs sm:text-sm leading-relaxed' : 'p-3 rounded-xl border border-rose-200 bg-rose-50 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('life-reply-title').textContent = ok ? '答对啦！动态模型秒杀！' : '注意角度变化逻辑，看贾老师解析：';
+          document.getElementById('life-reply-title').className = ok ? 'font-bold text-emerald-700 mb-1' : 'font-bold text-rose-700 mb-1';
+          document.getElementById('life-reply-text').textContent = lc.explain;
+        } else {
+          rep.classList.add('hidden');
+        }
+        updateHUD('生活实例', lc.name, '套用动态模型', '平移铁律', '不改变角度', '只平行移动光斑', '转动铁律', '镜转 α 光转 2α', '心里有图用角度', '当前状态', sim.lifeChosen === null ? '等待作答' : '已揭晓解析', '点击看下一例');
+        setNote('动态光路题不用死画图，心里有图、抓住两条铁律：① 平移不改角度；② 镜转 α、反射光同向转 2α，所有变形题一秒看穿！');
+      }
+
+      function renderQuizUI() {
+        const q = quiz.items[quiz.idx];
+        const answered = quiz.answers.filter(a => a !== null).length;
+        document.getElementById('quiz-round-badge').textContent = quiz.round === 1 ? '第 1 轮（全考点）' : `第 ${quiz.round} 轮（错题强化）`;
+        document.getElementById('quiz-status-badge').textContent = quiz.submitted ? '已统一批改' : `已答 ${answered} / 10`;
+        document.getElementById('quiz-tag').textContent = `第 ${quiz.idx + 1} 题 · 考点：${topicNames[q.topic]}`;
+        document.getElementById('quiz-question').textContent = q.q;
+        document.getElementById('canvas-badge-hint').textContent = `闯关第 ${quiz.idx + 1} / 10 题（${quiz.submitted ? '已揭晓光路' : '交卷后揭晓光路'}）`;
+
+        const nav = document.getElementById('quiz-nav-grid');
+        nav.innerHTML = '';
+        quiz.items.forEach((it, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${i + 1}`;
+          const a = quiz.answers[i];
+          let cls = 'min-h-[36px] py-1.5 rounded-lg text-xs font-bold border active:scale-95 ';
+          if (i === quiz.idx) cls += 'bg-blue-600 text-white border-blue-600 shadow-sm';
+          else if (!quiz.submitted) cls += a !== null ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-slate-100 text-slate-600 border-slate-200';
+          else cls += a === it.ans ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-rose-100 text-rose-700 border-rose-300';
+          b.className = cls;
+          b.addEventListener('click', () => { quiz.idx = i; renderQuizUI(); });
+          nav.appendChild(b);
+        });
+
+        const optWrap = document.getElementById('quiz-options');
+        optWrap.innerHTML = '';
+        const chosen = quiz.answers[quiz.idx];
+        q.opts.forEach((txt, oi) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = txt;
+          let cls = 'w-full min-h-[46px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all active:scale-[0.99] ';
+          if (!quiz.submitted) {
+            cls += chosen === oi ? 'bg-blue-50 border-blue-500 text-blue-800 font-bold ring-1 ring-blue-400' : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-800';
+          } else {
+            if (oi === q.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold';
+            else if (oi === chosen && chosen !== q.ans) cls += 'bg-rose-50 border-rose-400 text-rose-700 line-through';
+            else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            if (quiz.submitted) return;
+            quiz.answers[quiz.idx] = oi;
+            document.getElementById('quiz-warn').classList.add('hidden');
+            renderQuizUI();
+          });
+          optWrap.appendChild(btn);
+        });
+
+        document.getElementById('btn-quiz-submit').classList.toggle('hidden', quiz.submitted);
+        document.getElementById('quiz-result-box').classList.toggle('hidden', !quiz.submitted);
+
+        if (quiz.submitted) {
+          const okCount = quiz.items.reduce((acc, it, i) => acc + (quiz.answers[i] === it.ans ? 1 : 0), 0);
+          const wrongSet = new Set();
+          quiz.items.forEach((it, i) => { if (quiz.answers[i] !== it.ans) wrongSet.add(it.topic); });
+          quiz.weakTopics = Array.from(wrongSet);
+
+          const sumCard = document.getElementById('quiz-summary-card');
+          const scoreEl = document.getElementById('quiz-final-score');
+          const pillEl = document.getElementById('quiz-mastery-pill');
+          const weakEl = document.getElementById('quiz-weak-info');
+          const adaptBtn = document.getElementById('btn-quiz-adaptive');
+
+          scoreEl.textContent = `本轮得分：${okCount * 10} / 100 分（对 ${okCount} 题）`;
+          if (okCount === 10) {
+            sumCard.className = 'p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-emerald-800';
+            pillEl.textContent = '10/10 全对通关！';
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-600 text-white shrink-0';
+            weakEl.textContent = '太棒了！你已经彻底攻克了光的反射平移与转动全部动态难点！';
+            weakEl.className = 'text-xs sm:text-sm text-emerald-800 leading-relaxed';
+            adaptBtn.textContent = '再刷一套新题巩固手感';
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          } else {
+            const weakStr = quiz.weakTopics.map(k => topicNames[k]).join('、');
+            sumCard.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-rose-800';
+            pillEl.textContent = `错 ${10 - okCount} 题 · 需强化`;
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white shrink-0';
+            weakEl.textContent = `薄弱知识点诊断：${weakStr}。点击下方按钮，系统将侧重这些错题知识点重新生成 10 道题，直到全对为止！`;
+            weakEl.className = 'text-xs sm:text-sm text-rose-900 leading-relaxed';
+            adaptBtn.textContent = `侧重错题知识点，重新生成 10 道题（第 ${quiz.round + 1} 轮）`;
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          }
+
+          const isCurOk = chosen === q.ans;
+          const expCard = document.getElementById('quiz-explain-card');
+          expCard.className = isCurOk ? 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs sm:text-sm leading-relaxed' : 'p-3.5 rounded-xl border border-rose-200 bg-rose-50/80 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('quiz-exp-status').textContent = isCurOk ? '本题回答正确！' : `本题答错（正确答案：${['A', 'B', 'C', 'D'][q.ans]}）`;
+          document.getElementById('quiz-exp-status').className = isCurOk ? 'font-bold text-sm text-emerald-700' : 'font-bold text-sm text-rose-700';
+          document.getElementById('quiz-exp-text').textContent = q.exp;
+        }
+        updateHUD('当前题号', `第 ${quiz.idx + 1} / 10 题`, `第 ${quiz.round} 轮测试`, '本题考点', topicNames[q.topic], '动态+生活综合', '批改方式', quiz.submitted ? '已统一批改' : '交卷后统一解析', '交卷前不剧透', '通关目标', '10 / 10 全对', '错题自适应重练');
+      }
+
+      // ========================
+      // 事件绑定与标签切换
+      // ========================
+      function switchTab(t) {
+        sim.tab = t; sim.t = 0;
+        document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+        document.getElementById('mobile-stage-pill').textContent = tabLabels[t] || '';
+        ['base', 'dynamic', 'life', 'quiz'].forEach(k => document.getElementById(`panel-${k}`).classList.toggle('hidden', k !== t));
+        document.getElementById('panel-note').classList.toggle('hidden', t === 'quiz');
+        if (t === 'life') renderLifeUI();
+        else if (t === 'quiz') {
+          if (quiz.items.length === 0) generateQuizRound([]);
+          renderQuizUI();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('chk-ghost').addEventListener('change', e => { sim.showGhost = e.target.checked; });
+      document.getElementById('chk-normal').addEventListener('change', e => { sim.showNormal = e.target.checked; });
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        sim.baseI = 60; sim.dy = 0; sim.dx = 0; sim.rotDeg = 0;
+        document.getElementById('slider-base-i').value = 60; document.getElementById('base-i-text').textContent = '60°';
+        document.getElementById('slider-dy').value = 0; document.getElementById('dy-text').textContent = '0 px';
+        document.getElementById('slider-dx').value = 0; document.getElementById('dx-text').textContent = '0 px';
+        document.getElementById('slider-rot').value = 0; document.getElementById('rot-text').textContent = '0°';
+      });
+      document.getElementById('btn-pin-canvas').addEventListener('click', () => {
+        sim.pinMobile = !sim.pinMobile;
+        const btn = document.getElementById('btn-pin-canvas');
+        btn.textContent = sim.pinMobile ? '吸顶：开' : '吸顶：关';
+        btn.classList.toggle('bg-blue-600', sim.pinMobile);
+        btn.classList.toggle('text-white', sim.pinMobile);
+        canvasSection.classList.toggle('sticky', sim.pinMobile);
+        canvasSection.classList.toggle('top-14', sim.pinMobile);
+      });
+
+      // 模块 1 控件
+      document.getElementById('slider-base-i').addEventListener('input', e => {
+        sim.baseI = parseInt(e.target.value, 10);
+        document.getElementById('base-i-text').textContent = `${sim.baseI}°`;
+      });
+      document.querySelectorAll('.bpreset-btn').forEach(b => b.addEventListener('click', () => {
+        sim.baseI = parseInt(b.dataset.bpreset, 10);
+        document.getElementById('slider-base-i').value = sim.baseI;
+        document.getElementById('base-i-text').textContent = `${sim.baseI}°`;
+      }));
+
+      // 模块 2 控件
+      document.querySelectorAll('.dmode-btn').forEach(b => b.addEventListener('click', () => {
+        sim.dMode = b.dataset.dmode;
+        document.querySelectorAll('.dmode-btn').forEach(x => x.classList.toggle('active', x.dataset.dmode === sim.dMode));
+        document.getElementById('dmode-shift-box').classList.toggle('hidden', sim.dMode !== 'shift');
+        document.getElementById('dmode-rotate-box').classList.toggle('hidden', sim.dMode !== 'rotate');
+      }));
+      document.getElementById('slider-dy').addEventListener('input', e => {
+        sim.dy = parseInt(e.target.value, 10);
+        document.getElementById('dy-text').textContent = `${sim.dy} px`;
+      });
+      document.getElementById('slider-dx').addEventListener('input', e => {
+        sim.dx = parseInt(e.target.value, 10);
+        document.getElementById('dx-text').textContent = `${sim.dx} px`;
+      });
+      document.getElementById('slider-rot').addEventListener('input', e => {
+        sim.rotDeg = parseInt(e.target.value, 10);
+        document.getElementById('rot-text').textContent = `${sim.rotDeg > 0 ? '+' : ''}${sim.rotDeg}°`;
+      });
+      // 一键精确计算命中墙上目标的 dy 和 rotDeg
+      document.getElementById('btn-auto-shift').addEventListener('click', () => {
+        // 墙上高度 y = (BASE_MIRROR_Y - dy) - (BASE_O_X + dy*tan(i) - WALL_X)/tan(i) = baseWallY - 2*dy
+        const incRad = (BASE_INC_DEG * Math.PI) / 180;
+        const baseWallY = BASE_MIRROR_Y - (BASE_O_X - WALL_X) / Math.tan(incRad);
+        const targetDy = Math.round((baseWallY - TARGET_Y) / 2);
+        sim.dy = Math.max(-35, Math.min(75, targetDy));
+        sim.dx = 0;
+        document.getElementById('slider-dy').value = sim.dy;
+        document.getElementById('dy-text').textContent = `${sim.dy} px`;
+        document.getElementById('slider-dx').value = 0;
+        document.getElementById('dx-text').textContent = '0 px';
+      });
+      document.getElementById('btn-auto-rot').addEventListener('click', () => {
+        // 反射光需要指向 (WALL_X, TARGET_Y)
+        const needAng = Math.atan2(BASE_O_X - WALL_X, BASE_MIRROR_Y - TARGET_Y) * 180 / Math.PI; // 与竖直向上夹角
+        // 初始反射角=BASE_INC_DEG，顺时针转 rotDeg 后，反射光与竖直向上夹角变为 BASE_INC_DEG - 2*rotDeg
+        const bestRot = Math.round((BASE_INC_DEG - needAng) / 2);
+        sim.rotDeg = Math.max(-20, Math.min(24, bestRot));
+        document.getElementById('slider-rot').value = sim.rotDeg;
+        document.getElementById('rot-text').textContent = `+${sim.rotDeg}°`;
+      });
+
+      // 模块 3 控件
+      document.querySelectorAll('.life-btn').forEach(b => b.addEventListener('click', () => {
+        sim.lifeIdx = parseInt(b.dataset.life, 10); sim.lifeChosen = null; renderLifeUI();
+      }));
+      document.getElementById('btn-life-next-q').addEventListener('click', () => {
+        sim.lifeIdx = (sim.lifeIdx + 1) % lifeCases.length; sim.lifeChosen = null; renderLifeUI();
+      });
+
+      // 模块 4 控件
+      document.getElementById('btn-quiz-prev').addEventListener('click', () => { quiz.idx = Math.max(0, quiz.idx - 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-next').addEventListener('click', () => { quiz.idx = Math.min(9, quiz.idx + 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-submit').addEventListener('click', () => {
+        const left = quiz.answers.filter(a => a === null).length;
+        if (left > 0) {
+          document.getElementById('quiz-warn-text').textContent = `还有 ${left} 道题未选，确定现在交卷吗？`;
+          document.getElementById('quiz-warn').classList.remove('hidden');
+        } else { quiz.submitted = true; renderQuizUI(); }
+      });
+      document.getElementById('btn-quiz-force-submit').addEventListener('click', () => {
+        document.getElementById('quiz-warn').classList.add('hidden');
+        quiz.submitted = true; renderQuizUI();
+      });
+      document.getElementById('btn-quiz-adaptive').addEventListener('click', () => {
+        quiz.round++; generateQuizRound(quiz.weakTopics); renderQuizUI();
+      });
+
+      // 主渲染循环
+      let rafId = null;
+      function loop() {
+        sim.t++;
+        ctx.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0);
+        ctx.clearRect(0, 0, sim.cssW, sim.cssH);
+
+        const scale = Math.min(sim.cssW / VW, sim.cssH / VH);
+        ctx.translate((sim.cssW - VW * scale) / 2, (sim.cssH - VH * scale) / 2);
+        ctx.scale(scale, scale);
+
+        if (sim.tab === 'base') drawBaseScene();
+        else if (sim.tab === 'dynamic') drawDynamicScene();
+        else if (sim.tab === 'life') drawLifeScene(lifeCases[sim.lifeIdx].scene, sim.lifeChosen !== null);
+        else if (sim.tab === 'quiz' && quiz.items.length > 0) drawLifeScene(quiz.items[quiz.idx].scene, quiz.submitted);
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        sim.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sim.cssW = Math.max(280, Math.floor(rect.width));
+        sim.cssH = Math.max(210, Math.floor(rect.height));
+        canvas.width = Math.floor(sim.cssW * sim.dpr);
+        canvas.height = Math.floor(sim.cssH * sim.dpr);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        switchTab('dynamic'); // 默认直接打开最具视觉冲击力的“动态打目标”核心模块！
+        if (rafId) cancelAnimationFrame(rafId);
+        loop();
+      });
+    })();
+  </script>
+</body>
+</html>

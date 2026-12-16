@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>光现象辨别与出题套路 · 互动实验室 | 沪上物理贾老师</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 100%);
+      touch-action: manipulation;
+    }
+    .brand-badge { background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%); }
+    .tab-btn { transition: all 0.18s ease; }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32);
+    }
+    .bottom-nav-btn { transition: color 0.15s ease; }
+    .bottom-nav-btn.active { color: #2563eb; }
+    .bottom-nav-btn.active .nav-pill { background-color: #dbeafe; }
+    .pill-btn { transition: all 0.15s ease; }
+    .pill-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+    .safe-bottom { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-6">
+  <!-- 顶部导航栏：手机紧凑单行，平板/桌面完整显示 -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="brand-badge text-white pl-1 pr-2.5 sm:pr-3 py-1 rounded-full shadow-sm flex items-center gap-2 shrink-0">
+          <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover bg-white p-0.5 ring-2 ring-white/80 shrink-0" />
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">沪上物理贾老师</div>
+            <div class="text-[10px] text-sky-100 hidden sm:block">初中物理 · 光现象辨别专攻</div>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base lg:text-lg font-bold text-slate-900 truncate">光现象辨别 · 三大原理与套路</h1>
+          <p class="text-[11px] text-slate-500 hidden lg:block truncate">直线传播 / 反射 / 折射动态演示 → 诗词生活一问一答 → 极速分类 → 10题全对通关</p>
+        </div>
+      </div>
+
+      <span id="mobile-stage-pill" class="md:hidden shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+        1/4 三大原理
+      </span>
+
+      <nav class="hidden md:flex items-center gap-1.5 shrink-0" aria-label="教学模块切换">
+        <button type="button" data-tab="three" class="tab-btn active px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          一、三大光现象
+        </button>
+        <button type="button" data-tab="poem" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          二、诗词生活问答
+        </button>
+        <button type="button" data-tab="sort" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          三、秒杀口诀速辨
+        </button>
+        <button type="button" data-tab="quiz" class="tab-btn px-3 py-2 rounded-xl text-xs lg:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[40px]">
+          四、10题闯关
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体自适应容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-4 lg:px-5 py-3 sm:py-4 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-start">
+    <!-- 左侧/顶部：动态光路演示画布 -->
+    <section id="canvas-section" class="md:col-span-6 lg:col-span-7 flex flex-col gap-2.5 md:sticky md:top-16 z-20">
+      <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden relative">
+        <!-- 图例栏 -->
+        <div class="px-3 py-1.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div class="flex items-center gap-2.5 sm:gap-3 text-slate-300 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 bg-amber-400 rounded inline-block"></span>实际光线</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 border-t-2 border-dashed border-sky-400 inline-block"></span>反向延长线(虚像)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-1 bg-emerald-400 rounded inline-block"></span>反射/折射光</span>
+          </div>
+          <button id="btn-pin-canvas" type="button" class="md:hidden shrink-0 px-2 py-0.5 rounded-md bg-slate-800 text-sky-300 border border-slate-700 font-semibold text-[11px]">
+            吸顶：关
+          </button>
+        </div>
+
+        <!-- 等比缩放光学画布 -->
+        <div id="canvas-container" class="canvas-stage relative w-full h-[245px] sm:h-[305px] md:h-[375px] lg:h-[445px]">
+          <canvas id="simCanvas" class="w-full h-full block"></canvas>
+          <div id="canvas-badge-hint" class="pointer-events-none select-none absolute top-2 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/75 text-[10px] sm:text-[11px] text-sky-300 border border-slate-700/70">
+            实时演示：小孔成像（光的直线传播 · 倒立实像）
+          </div>
+          <!-- 右下角贾老师个人徽章 -->
+          <div class="pointer-events-none select-none absolute bottom-2 right-2 flex items-center gap-1.5 bg-slate-950/80 backdrop-blur-sm border border-slate-700/80 rounded-full pl-1 pr-2.5 py-0.5 shadow-lg">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover bg-white p-0.5 shrink-0" />
+            <div class="leading-tight">
+              <div class="text-[10px] sm:text-xs font-bold text-slate-100">沪上物理贾老师</div>
+              <div class="text-[9px] text-sky-300 hidden sm:block">光现象辨别实验室</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部光路辅助控制 -->
+        <div class="px-2.5 sm:px-3.5 py-2 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none min-h-[36px]">
+            <input id="chk-rays" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 accent-blue-500" />
+            <span class="text-[11px] sm:text-xs">显示核心光路与虚实标注</span>
+          </label>
+          <button id="btn-replay-anim" type="button" class="min-h-[36px] px-3 py-1 rounded-xl bg-slate-800 active:scale-95 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium">
+            重播光路
+          </button>
+        </div>
+      </div>
+
+      <!-- 实时光现象特征仪表盘 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h1-lbl" class="text-[11px] text-slate-500 font-medium truncate">所属光学原理</div>
+          <div id="h1-val" class="mt-0.5 text-sm sm:text-base font-bold text-blue-600 truncate">光的直线传播</div>
+          <div id="h1-sub" class="text-[11px] text-slate-500 truncate">同种均匀介质</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h2-lbl" class="text-[11px] text-slate-500 font-medium truncate">成像特征（虚/实）</div>
+          <div id="h2-val" class="mt-0.5 text-sm sm:text-base font-bold text-emerald-600 truncate">倒立的实像</div>
+          <div id="h2-sub" class="text-[11px] text-slate-500 truncate">实际光线会聚而成</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h3-lbl" class="text-[11px] text-slate-500 font-medium truncate">介质变化特征</div>
+          <div id="h3-val" class="mt-0.5 text-sm sm:text-base font-bold text-slate-900 truncate">同种均匀介质</div>
+          <div id="h3-sub" class="text-[11px] text-slate-500 truncate">不发生偏折</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 shadow-sm">
+          <div id="h4-lbl" class="text-[11px] text-slate-500 font-medium truncate">典型考场代表</div>
+          <div id="h4-val" class="mt-0.5 text-sm sm:text-base font-bold text-amber-600 truncate">小孔 / 日月食</div>
+          <div id="h4-sub" class="text-[11px] text-slate-500 truncate">凿壁借光 / 光斑</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧/下方：教学交互面板 -->
+    <aside class="md:col-span-6 lg:col-span-5 flex flex-col gap-3">
+      <!-- ================= 模块 1：三大光现象按顺序讲解 ================= -->
+      <div id="panel-three" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">一、三大光现象动态解剖</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">核心原型</span>
+        </div>
+
+        <!-- 三大原理主切换 -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-cat="straight" class="cat-btn pill-btn active min-h-[44px] py-2 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+            1. 直线传播
+          </button>
+          <button type="button" data-cat="reflect" class="cat-btn pill-btn min-h-[44px] py-2 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+            2. 光的反射
+          </button>
+          <button type="button" data-cat="refract" class="cat-btn pill-btn min-h-[44px] py-2 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+            3. 光的折射
+          </button>
+        </div>
+
+        <!-- 1. 光的直线传播子实验 -->
+        <div id="cat-straight-box" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-sub="pinhole" class="sub-btn pill-btn active min-h-[40px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">小孔成像(实像)</button>
+            <button type="button" data-sub="spots" class="sub-btn pill-btn min-h-[40px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">树荫光斑 & 凿壁</button>
+            <button type="button" data-sub="eclipse" class="sub-btn pill-btn min-h-[40px] px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold col-span-2">日食与月食动态演示</button>
+          </div>
+
+          <div id="ctrl-pinhole" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span class="font-bold text-slate-700">拖动调节光屏距离（看实像大小变化）</span>
+              <span id="pinhole-val" class="font-bold text-blue-600">等大倒立</span>
+            </div>
+            <input id="slider-pinhole" type="range" min="110" max="250" step="5" value="180" class="w-full" />
+          </div>
+
+          <div id="ctrl-eclipse" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 hidden">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span class="font-bold text-slate-700">拖动切换月球位置（日食 ↔ 月食）</span>
+              <span id="eclipse-val" class="font-bold text-amber-600">日食（月在中间）</span>
+            </div>
+            <input id="slider-eclipse" type="range" min="0" max="100" step="1" value="15" class="w-full" />
+          </div>
+
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-950 leading-relaxed">
+            <strong>直线传播必记：</strong>小孔成像、树荫下的圆形光斑都是<strong>倒立的实像</strong>（与小孔形状无关！）；凿壁借光、日食月食、影子全都是光的直线传播！
+          </div>
+        </div>
+
+        <!-- 2. 光的反射子实验 -->
+        <div id="cat-reflect-box" class="space-y-2.5 hidden">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span class="font-bold text-slate-700">调节宝塔高度（观察水中倒影等大对称）</span>
+              <span id="tower-val" class="font-bold text-emerald-600">对称等大虚像</span>
+            </div>
+            <input id="slider-tower" type="range" min="70" max="130" step="5" value="105" class="w-full" />
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed">
+            <strong>光的反射必记：</strong>水中的宝塔倒影、平面镜成像、波光粼粼、镜花水月都是<strong>光的反射</strong>；倒影是由反射光反向延长线会聚而成的<strong>等大正立虚像</strong>！
+          </div>
+        </div>
+
+        <!-- 3. 光的折射子实验 -->
+        <div id="cat-refract-box" class="space-y-2.5 hidden">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-sub="pencil" class="sub-btn pill-btn min-h-[40px] px-1.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">折断铅笔</button>
+            <button type="button" data-sub="mirage" class="sub-btn pill-btn min-h-[40px] px-1.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">海市蜃楼</button>
+            <button type="button" data-sub="icefire" class="sub-btn pill-btn min-h-[40px] px-1.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">磨冰取火</button>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed space-y-1">
+            <div><strong>光的折射必记：</strong></div>
+            <div>• 水杯中折断的铅笔、池水变浅、看水中鱼变浅：都是<strong>光的折射</strong>，成<strong>虚像</strong>；</div>
+            <div>• <strong>海市蜃楼</strong>（不均匀空气折射成虚像）、<strong>磨冰取火</strong>（冰制凸透镜折射会聚太阳光）也全都是<strong>光的折射</strong>！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 2：诗词成语与生活实例一问一答 ================= -->
+      <div id="panel-poem" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">二、诗词成语 · 互动一问一答</h2>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 font-semibold">高频避坑</span>
+        </div>
+
+        <div id="poem-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button type="button" data-poem="0" class="poem-btn pill-btn active min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">1. 凿壁借光</button>
+          <button type="button" data-poem="1" class="poem-btn pill-btn min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">2. 树荫光斑</button>
+          <button type="button" data-poem="2" class="poem-btn pill-btn min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">3. 宝塔倒影</button>
+          <button type="button" data-poem="3" class="poem-btn pill-btn min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">4. 潭清疑水浅</button>
+          <button type="button" data-poem="4" class="poem-btn pill-btn min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">5. 海市/磨冰</button>
+          <button type="button" data-poem="5" class="poem-btn pill-btn min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">6. 对影成三人</button>
+          <button type="button" data-poem="6" class="poem-btn pill-btn min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">7. 鱼在云中游</button>
+          <button type="button" data-poem="7" class="poem-btn pill-btn min-h-[40px] py-1.5 px-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">8. 绿树与楼台</button>
+        </div>
+
+        <div id="poem-tag" class="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl">
+          考点定位：光的直线传播
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-start gap-2.5">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-9 h-9 rounded-full bg-white p-0.5 border border-blue-200 shrink-0" />
+            <div class="flex-1 bg-white p-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div class="font-bold text-blue-700 text-[11px] mb-1">贾老师提问（轻点下方选项作答）：</div>
+              <span id="poem-q-text"></span>
+            </div>
+          </div>
+
+          <div id="poem-opts" class="grid grid-cols-1 gap-2"></div>
+
+          <div id="poem-reply" class="hidden p-3 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div id="poem-reply-title" class="font-bold mb-1"></div>
+            <p id="poem-reply-text" class="text-slate-700"></p>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center gap-2">
+          <span id="poem-step-indicator" class="text-xs text-slate-500 font-medium">典例 1 / 8</span>
+          <button id="btn-poem-next" type="button" class="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 active:scale-[0.98] hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">
+            下一个诗词/生活典例 →
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 模块 3：秒杀口诀 + 极速归类互动 ================= -->
+      <div id="panel-sort" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">三、秒杀口诀与极速归类</h2>
+          <span id="sort-score-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">连对 0 题</span>
+        </div>
+
+        <!-- 三大原理一眼辨析表 -->
+        <div class="overflow-hidden rounded-xl border border-slate-200 text-xs">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="p-2 font-bold">现象</th>
+                <th class="p-2 font-bold">实像/虚像</th>
+                <th class="p-2 font-bold">秒杀关键词</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td class="p-2 font-bold text-blue-700">直线传播</td>
+                <td class="p-2 text-emerald-700 font-semibold">小孔成实像</td>
+                <td class="p-2">影子、日/月食、小孔、光斑、瞄准</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-bold text-emerald-700">光的反射</td>
+                <td class="p-2 text-amber-700 font-semibold">平面镜虚像</td>
+                <td class="p-2">倒影、镜子、波光粼粼、视物</td>
+              </tr>
+              <tr>
+                <td class="p-2 font-bold text-amber-700">光的折射</td>
+                <td class="p-2 text-amber-700 font-semibold">水下/海市虚像</td>
+                <td class="p-2">水浅、折断、海市蜃楼、透镜、磨冰取火</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3秒极速归类挑战卡 -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-center">
+          <div class="text-xs font-bold text-slate-500">请立刻判断下面现象属于哪一种光现象：</div>
+          <div id="sort-card-text" class="text-base sm:text-lg font-extrabold text-slate-900 py-2 px-3 bg-white rounded-xl border border-slate-200 shadow-sm">
+            一叶障目，不见泰山
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-guess="straight" class="sort-guess min-h-[46px] py-2 px-1 rounded-xl bg-blue-600 active:scale-95 text-white text-xs font-bold shadow-sm">光的直线传播</button>
+            <button type="button" data-guess="reflect" class="sort-guess min-h-[46px] py-2 px-1 rounded-xl bg-emerald-600 active:scale-95 text-white text-xs font-bold shadow-sm">光的反射</button>
+            <button type="button" data-guess="refract" class="sort-guess min-h-[46px] py-2 px-1 rounded-xl bg-amber-600 active:scale-95 text-white text-xs font-bold shadow-sm">光的折射</button>
+          </div>
+          <div id="sort-feedback" class="hidden p-2.5 rounded-xl text-xs sm:text-sm font-semibold text-left"></div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 4：10题闯关（交卷前不给答案，错题自适应重练至全对） ================= -->
+      <div id="panel-quiz" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3 hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-bold text-slate-900">四、10题闯关</h2>
+            <span id="quiz-round-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">第 1 轮</span>
+          </div>
+          <span id="quiz-status-badge" class="text-xs font-bold text-amber-600 shrink-0">已答 0 / 10</span>
+        </div>
+
+        <div id="quiz-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div id="quiz-tag" class="text-[11px] font-bold text-blue-600 mb-1">考点</div>
+          <p id="quiz-question" class="text-sm sm:text-[15px] font-semibold text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <div id="quiz-options" class="space-y-2"></div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="btn-quiz-prev" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 active:scale-95 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">← 上题</button>
+          <button id="btn-quiz-submit" type="button" class="flex-1 min-h-[44px] py-2 px-3 rounded-xl bg-emerald-600 active:scale-[0.98] hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+            交卷并统一批改
+          </button>
+          <button id="btn-quiz-next" type="button" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-blue-600 active:scale-95 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold">下题 →</button>
+        </div>
+
+        <div id="quiz-warn" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-900 flex items-center justify-between gap-2">
+          <span id="quiz-warn-text"></span>
+          <button id="btn-quiz-force-submit" type="button" class="shrink-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs">确认交卷</button>
+        </div>
+
+        <div id="quiz-result-box" class="hidden space-y-2.5">
+          <div id="quiz-summary-card" class="p-3.5 rounded-xl border space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div id="quiz-final-score" class="text-base font-bold"></div>
+              <span id="quiz-mastery-pill" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold shrink-0"></span>
+            </div>
+            <p id="quiz-weak-info" class="text-xs sm:text-sm leading-relaxed"></p>
+            <button id="btn-quiz-adaptive" type="button" class="w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 active:scale-[0.98] hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+              侧重错题知识点，重新生成 10 道强化题！
+            </button>
+          </div>
+
+          <div id="quiz-explain-card" class="p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span id="quiz-exp-status" class="font-bold text-sm"></span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 shrink-0">
+                <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full bg-white" />
+                沪上物理贾老师解析
+              </span>
+            </div>
+            <p id="quiz-exp-text" class="text-slate-700"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时讲解卡 -->
+      <div id="panel-note" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-5 rounded-full bg-blue-600 inline-block"></span>
+            <h3 class="text-sm font-bold text-slate-900">贾老师现场点拨</h3>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 pl-1 pr-2 py-0.5 rounded-full border border-blue-100">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-5 h-5 rounded-full object-cover bg-white" />
+            <span>沪上物理贾老师</span>
+          </span>
+        </div>
+        <p id="note-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 手机端底部原生导航栏 -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] safe-bottom" aria-label="手机底部导航">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button type="button" data-tab="three" class="bottom-nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">三大原理</span>
+      </button>
+      <button type="button" data-tab="poem" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">诗词问答</span>
+      </button>
+      <button type="button" data-tab="sort" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">口诀速辨</span>
+      </button>
+      <button type="button" data-tab="quiz" class="bottom-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500">
+        <span class="nav-pill px-3 py-1 rounded-full mb-0.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+        <span class="text-[11px] font-bold">10题闯关</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvas-container');
+      const canvasSection = document.getElementById('canvas-section');
+
+      const VW = 700;
+      const VH = 420;
+
+      const sim = {
+        tab: 'three',       // 'three' | 'poem' | 'sort' | 'quiz'
+        showRays: true,
+        pinMobile: false,
+        cssW: 700,
+        cssH: 420,
+        dpr: 1,
+        t: 0,
+        // 模块 1
+        cat: 'straight',    // 'straight' | 'reflect' | 'refract'
+        sub: 'pinhole',     // 'pinhole' | 'spots' | 'eclipse' | 'tower' | 'pencil' | 'mirage' | 'icefire'
+        pinholeDist: 180,
+        eclipsePos: 15,
+        towerH: 105,
+        // 模块 2
+        poemIdx: 0,
+        poemChosen: null,
+        // 模块 3
+        sortIdx: 0,
+        sortStreak: 0
+      };
+
+      const tabLabels = {
+        three: '1/4 三大原理',
+        poem: '2/4 诗词问答',
+        sort: '3/4 口诀速辨',
+        quiz: '4/4 10题闯关'
+      };
+
+      // ========================
+      // 8 个诗词成语与生活典例一问一答
+      // ========================
+      const poemCases = [
+        {
+          name: '凿壁借光 / 一叶障目 / 坐井观天',
+          tag: '对应原理：光的直线传播',
+          scene: 'spots',
+          q: '成语“凿壁借光”、“一叶障目”、“立竿见影”、“坐井观天”共同体现的光学原理是？',
+          opts: ['光的直线传播', '光的反射', '光的折射'],
+          ans: 0,
+          explain: '光在同种均匀介质（空气）中沿直线传播，所以凿开小孔能借到邻居家直射过来的光，一片叶子也能挡住远处视线！'
+        },
+        {
+          name: '树荫下的圆形光斑',
+          tag: '对应原理：光的直线传播（小孔成像 · 倒立实像！）',
+          scene: 'spots',
+          q: '夏天晴朗的正午，茂密树荫下的地面上出现许多圆形的亮斑，这些光斑其实是？',
+          opts: ['树叶缝隙的形状', '太阳通过树叶缝隙形成的倒立实像（光的直线传播）', '太阳的虚像（光的反射）'],
+          ans: 1,
+          explain: '超级高频考点！树叶间不规则的小缝隙相当于小孔，地上的圆形光斑是太阳的倒立实像，属于光的直线传播，与缝隙形状无关！'
+        },
+        {
+          name: '水中的宝塔倒影 & 镜花水月',
+          tag: '对应原理：光的反射（等大虚像）',
+          scene: 'tower',
+          q: '平静湖面上映出岸边“水中的宝塔倒影”，关于这一倒影的原理与虚实，说法正确的是？',
+          opts: ['光的折射形成的实像', '光的反射形成的等大虚像', '光的直线传播形成的影子'],
+          ans: 1,
+          explain: '平静水面相当于平面镜，水中宝塔倒影是由光的反射形成的等大、正立、对称的虚像！千万别和“影子”混为一谈！'
+        },
+        {
+          name: '潭清疑水浅 & 水中“折断”的铅笔',
+          tag: '对应原理：光的折射（偏浅的虚像）',
+          scene: 'pencil',
+          q: '“潭清疑水浅”、筷子/铅笔插入水杯中看起来向上弯折、渔民叉鱼要瞄准看到的鱼的下方，原理都是？',
+          opts: ['光的反射形成的实像', '光的折射形成的偏浅虚像！', '光的直线传播'],
+          ans: 1,
+          explain: '水下物体发出的光斜射入空气时远离法线偏折，人眼逆着折射光线看过去，看到的是比实际位置更高的虚像！'
+        },
+        {
+          name: '海市蜃楼 & 磨冰取火',
+          tag: '对应原理：都是光的折射！（易错必记）',
+          scene: 'mirage',
+          q: '奇观“海市蜃楼”和古人“削冰令圆，举以向日（磨冰取火）”，它们共同的光学原理是？',
+          opts: ['光的直线传播', '光的反射', '光的折射！'],
+          ans: 2,
+          explain: '海市蜃楼是光在不均匀空气中连续折射形成的虚像；磨冰取火是把冰磨成凸透镜利用光的折射把太阳光会聚到焦点点燃干草！'
+        },
+        {
+          name: '举杯邀明月，对影成三人',
+          tag: '一诗两理：地上影子（直线传播）+ 杯中倒影（光的反射）',
+          scene: 'tower',
+          q: '李白名句“举杯邀明月，对影成三人”中，月光下地上的“人影”与酒杯中的“倒影”原理分别是？',
+          opts: ['光的直线传播、光的反射', '光的反射、光的折射', '都是光的反射'],
+          ans: 0,
+          explain: '一诗两理必考！地上的人影是光沿直线传播被身体遮挡形成的暗区；酒杯中映出的倒影是光的反射形成的虚像！'
+        },
+        {
+          name: '鱼在云中游（水中有鱼又有云）',
+          tag: '超级压轴一图两理：鱼=光的折射，云=光的反射！',
+          scene: 'fishcloud',
+          q: '站在湖边看到清澈湖水中“鱼在云中游”。我们看到的“鱼”和“云”形成的原理分别是？',
+          opts: ['鱼是光的反射，云是光的折射', '鱼是光的折射（虚像），云是光的反射（虚像）！', '两者都是光的反射'],
+          ans: 1,
+          explain: '天上的云经水面反射入眼（光的反射虚像）；水下的鱼经水面折射入眼（光的折射虚像）——两个都是虚像，但原理不同！'
+        },
+        {
+          name: '绿树阴浓夏日长，楼台倒影入池塘',
+          tag: '一诗两理：树阴（直线传播）+ 楼台倒影（光的反射）',
+          scene: 'tower',
+          q: '古诗“绿树阴浓夏日长，楼台倒影入池塘”中，“绿树阴”和“楼台倒影”对应的原理分别是？',
+          opts: ['光的直线传播、光的反射', '光的反射、光的折射', '光的直线传播、光的折射'],
+          ans: 0,
+          explain: '“绿树阴”即树荫（影子），是光的直线传播；“楼台倒影”是水面反射成像，属于光的反射！'
+        }
+      ];
+
+      // ========================
+      // 极速分类挑战题卡（12张）
+      // ========================
+      const sortCards = [
+        { text: '一叶障目，不见泰山', ans: 'straight', scene: 'spots', tip: '叶子挡住沿直线传播的光 → 光的直线传播' },
+        { text: '水中的宝塔倒影', ans: 'reflect', scene: 'tower', tip: '平静水面成倒影 → 光的反射（虚像）' },
+        { text: '插在水杯中“折断”的铅笔', ans: 'refract', scene: 'pencil', tip: '光从水斜射入空气偏折 → 光的折射（虚像）' },
+        { text: '磨冰取火（削冰令圆，举以向日）', ans: 'refract', scene: 'icefire', tip: '冰制凸透镜会聚太阳光 → 光的折射' },
+        { text: '日食与月食', ans: 'straight', scene: 'eclipse', tip: '天体遮挡沿直线传播的阳光 → 光的直线传播' },
+        { text: '海市蜃楼', ans: 'refract', scene: 'mirage', tip: '不均匀空气连续折射 → 光的折射（虚像）' },
+        { text: '小孔成像（蜡烛成倒立实像）', ans: 'straight', scene: 'pinhole', tip: '小孔成像成倒立实像 → 光的直线传播' },
+        { text: '波光粼粼、镜花水月', ans: 'reflect', scene: 'tower', tip: '水面和镜子反光成像 → 光的反射' },
+        { text: '潭清疑水浅、叉鱼瞄准下方', ans: 'refract', scene: 'pencil', tip: '水底和鱼看起来变浅 → 光的折射（虚像）' },
+        { text: '树荫下的圆形光斑', ans: 'straight', scene: 'spots', tip: '太阳通过树叶缝隙小孔成像 → 光的直线传播（实像）' },
+        { text: '猴子捞月', ans: 'reflect', scene: 'tower', tip: '井水中的月亮倒影 → 光的反射（虚像）' },
+        { text: '凿壁借光、激光准直', ans: 'straight', scene: 'spots', tip: '光在均匀空气中沿直线传播 → 光的直线传播' }
+      ];
+
+      // ========================
+      // 25 道精选题库（5 大考点，支持错题自适应重生成 10 道题直至全对）
+      // ========================
+      const topicNames = {
+        straight: '光的直线传播',
+        reflect: '光的反射',
+        refract: '光的折射',
+        image: '实像与虚像辨析',
+        poem: '诗词成语综合辨析'
+      };
+
+      const questionBank = [
+        // straight
+        { id: 1, topic: 'straight', scene: 'pinhole', q: '小孔成像实验中，光屏上呈现的蜡烛火焰像是（ ）', opts: ['A. 正立的虚像，原理是光的反射', 'B. 倒立的实像，原理是光的直线传播', 'C. 倒立的虚像，原理是光的折射', 'D. 正立的实像，原理是光的直线传播'], ans: 1, exp: '小孔成像原理是光的直线传播，由实际光线会聚而成，是倒立的实像！' },
+        { id: 2, topic: 'straight', scene: 'spots', q: '晴天树荫下地面上有许多圆形光斑，关于这些光斑说法正确的是（ ）', opts: ['A. 是树叶间圆形缝隙的影子', 'B. 是太阳通过缝隙形成的倒立实像，属于光的直线传播', 'C. 是太阳的倒影，属于光的反射', 'D. 缝隙是三角形时，光斑也会变成三角形'], ans: 1, exp: '小孔成像的形状只与发光物体（太阳）形状有关，与小孔形状无关！树荫光斑是太阳的倒立实像。' },
+        { id: 3, topic: 'straight', scene: 'eclipse', q: '日食和月食是壮观的天文现象，它们共同的光学成因是（ ）', opts: ['A. 光的直线传播', 'B. 光的反射', 'C. 光的折射', 'D. 光的色散'], ans: 0, exp: '日食是月球挡住太阳光，月食是地球挡住太阳光，都是光的直线传播！' },
+        { id: 4, topic: 'straight', scene: 'spots', q: '下列现象中，全部属于“光的直线传播”的是（ ）', opts: ['A. 凿壁借光、树荫光斑、日食月食', 'B. 宝塔倒影、海市蜃楼、小孔成像', 'C. 折断铅笔、磨冰取火、凿壁借光', 'D. 镜花水月、一叶障目、潭清疑水浅'], ans: 0, exp: '凿壁借光、树荫光斑、日食月食全部属于光的直线传播！' },
+        { id: 5, topic: 'straight', scene: 'pinhole', q: '小孔成像时，若保持蜡烛和小孔位置不变，将光屏向右远离小孔，则光屏上的像将（ ）', opts: ['A. 变大，仍是倒立实像', 'B. 变小，变成正立虚像', 'C. 大小不变', 'D. 消失'], ans: 0, exp: '像距越大，实际光线张开越宽，光屏上的倒立实像会变大（可在模块一拖动滑块亲自验证）！' },
+
+        // reflect
+        { id: 6, topic: 'reflect', scene: 'tower', q: '平静湖面上映出岸边“水中的宝塔倒影”，其形成原理是（ ）', opts: ['A. 光的直线传播', 'B. 光的反射', 'C. 光的折射', 'D. 小孔成像'], ans: 1, exp: '平静水面相当于平面镜，水中倒影属于光的反射！' },
+        { id: 7, topic: 'reflect', scene: 'tower', q: '下列生活现象中，属于“光的反射”的是（ ）', opts: ['A. 太阳光下的手影', 'B. 汽车后视镜中看到后方来车', 'C. 放大镜看邮票', 'D. 水杯中弯折的吸管'], ans: 1, exp: '后视镜利用凸面镜反射成像；手影是直线传播；放大镜和弯折吸管是光的折射。' },
+        { id: 8, topic: 'reflect', scene: 'tower', q: '关于“水中倒影”和“地上影子”，下列说法正确的是（ ）', opts: ['A. 两者原理都是光的反射', 'B. 倒影是光的反射，影子是光的直线传播', 'C. 两者都是实像', 'D. 倒影是光的折射，影子是光的反射'], ans: 1, exp: '影子是光沿直线传播被遮挡形成的暗区；倒影是水面反射形成的等大虚像！' },
+        { id: 9, topic: 'reflect', scene: 'tower', q: '夜晚平静湖面上倒映出明亮的圆月，若湖水变深 1 米，水中月亮的像到水面的距离将（ ）', opts: ['A. 变大 1 米', 'B. 变小 1 米', 'C. 几乎不变（像距等于月亮到水面的物距！）', 'D. 变成实像'], ans: 2, exp: '平面镜成像像距等于物距（月亮到水面的距离），与水深无关！' },
+
+        // refract
+        { id: 10, topic: 'refract', scene: 'pencil', q: '把铅笔斜插入盛水的玻璃杯中，从侧面看铅笔好像在水面处“折断”了，这一现象的原理和像的性质是（ ）', opts: ['A. 光的反射、虚像', 'B. 光的折射、虚像', 'C. 光的折射、实像', 'D. 光的直线传播、实像'], ans: 1, exp: '光从水中斜射入空气发生折射，反向延长线交于偏高位置，看到的是铅笔的虚像！' },
+        { id: 11, topic: 'refract', scene: 'mirage', q: '沙漠或海面上偶尔出现的“海市蜃楼”奇观，其形成原因是（ ）', opts: ['A. 光的直线传播', 'B. 光的反射', 'C. 光在不均匀空气中发生折射', 'D. 小孔成像'], ans: 2, exp: '海市蜃楼是由于不同高度空气密度不均匀，使远方景物的光线发生连续折射形成的虚像！' },
+        { id: 12, topic: 'refract', scene: 'icefire', q: '我国古代《博物志》记载“削冰令圆，举以向日，以艾承其影，则得火”（磨冰取火），其原理是（ ）', opts: ['A. 冰块能自己发光发热', 'B. 光的反射', 'C. 光的折射（冰制成凸透镜会聚太阳光）', 'D. 光的直线传播'], ans: 2, exp: '把冰磨成中间厚边缘薄的凸透镜，利用光的折射将太阳光会聚于焦点，点燃干草！' },
+        { id: 13, topic: 'refract', scene: 'pencil', q: '有经验的渔民站在岸边用鱼叉叉水里的鱼，应该瞄准（ ）', opts: ['A. 看到的鱼的上方', 'B. 看到的鱼的下方', 'C. 正对看到的鱼', 'D. 看到的鱼的左方'], ans: 1, exp: '由于光的折射，看到的鱼是偏高的虚像，真实鱼在更深处，所以叉鱼要瞄准看到的鱼的下方！' },
+
+        // image
+        { id: 14, topic: 'image', scene: 'pinhole', q: '下列所成的“像”中，属于【实像】的是（ ）', opts: ['A. 小孔成像（树荫下的圆形光斑）', 'B. 水中的宝塔倒影', 'C. 水杯中“折断”的铅笔', 'D. 沙漠中的海市蜃楼'], ans: 0, exp: '小孔成像是实际光线会聚而成的实像；水中倒影、水中铅笔、海市蜃楼全都是虚像！' },
+        { id: 15, topic: 'image', scene: 'fishcloud', q: '关于“实像”与“虚像”的辨析，下列说法正确的是（ ）', opts: ['A. 水中倒影是实像，因为能在水里看到', 'B. 小孔成像成的是虚像', 'C. 倒影、水中变浅的鱼、海市蜃楼都是虚像', 'D. 折射只能成虚像'], ans: 2, exp: '倒影（反射）、水中鱼（折射）、海市蜃楼（折射）都是反向延长线交成的虚像；小孔成像是实像！' },
+        { id: 16, topic: 'image', scene: 'fishcloud', q: '站在清澈池塘边，既看到水中的鱼，又看到水中的白云，关于两者像的性质，正确的是（ ）', opts: ['A. 鱼是实像，云是虚像', 'B. 鱼是虚像，云是实像', 'C. 两者都是虚像（鱼是折射，云是反射）', 'D. 两者都是实像'], ans: 2, exp: '鱼是光的折射成的偏浅虚像，云是水面反射成的倒影虚像——两者都是虚像！' },
+
+        // poem
+        { id: 17, topic: 'poem', scene: 'fishcloud', q: '“鱼在云中游”中，看到的“鱼”和“云”分别属于什么光现象？（ ）', opts: ['A. 光的折射、光的反射', 'B. 光的反射、光的折射', 'C. 光的直线传播、光的反射', 'D. 都是光的反射'], ans: 0, exp: '水下鱼经水面折射入眼（光的折射）；天上云经水面反射入眼（光的反射）！' },
+        { id: 18, topic: 'poem', scene: 'tower', q: '古诗“举杯邀明月，对影成三人”中，地上的影子与酒杯中的倒影原理分别是（ ）', opts: ['A. 光的反射、光的直线传播', 'B. 光的直线传播、光的反射', 'C. 光的直线传播、光的折射', 'D. 都是光的直线传播'], ans: 1, exp: '地上影子是光的直线传播；杯中倒影是光的反射！' },
+        { id: 19, topic: 'poem', scene: 'pencil', q: '古诗“潭清疑水浅，荷动知鱼散”中，“潭清疑水浅”对应的光学原理是（ ）', opts: ['A. 光的直线传播', 'B. 光的反射', 'C. 光的折射', 'D. 平面镜成像'], ans: 2, exp: '清澈池底反射的光从水斜射入空气发生折射，使池底看起来变浅！' },
+        { id: 20, topic: 'poem', scene: 'spots', q: '下列成语中，与“凿壁借光”光学原理完全相同的是（ ）', opts: ['A. 镜花水月', 'B. 海市蜃楼', 'C. 一叶障目', 'D. 水中捞月'], ans: 2, exp: '凿壁借光与一叶障目都是光的直线传播；镜花水月、水中捞月是光的反射；海市蜃楼是光的折射！' }
+      ];
+
+      const quiz = { round: 1, items: [], answers: [], idx: 0, submitted: false, weakTopics: [] };
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function generateQuizRound(weakTopics = []) {
+        let picked = [];
+        if (weakTopics.length === 0) {
+          Object.keys(topicNames).forEach(tp => {
+            picked.push(...shuffle(questionBank.filter(q => q.topic === tp)).slice(0, 2));
+          });
+        } else {
+          const weakPool = shuffle(questionBank.filter(q => weakTopics.includes(q.topic)));
+          const otherPool = shuffle(questionBank.filter(q => !weakTopics.includes(q.topic)));
+          picked.push(...weakPool.slice(0, Math.min(7, weakPool.length)));
+          picked.push(...otherPool.slice(0, 10 - picked.length));
+          if (picked.length < 10) {
+            const rest = shuffle(questionBank.filter(q => !picked.includes(q)));
+            picked.push(...rest.slice(0, 10 - picked.length));
+          }
+        }
+        quiz.items = shuffle(picked).slice(0, 10);
+        quiz.answers = new Array(10).fill(null);
+        quiz.idx = 0;
+        quiz.submitted = false;
+        document.getElementById('quiz-warn').classList.add('hidden');
+      }
+
+      // ========================
+      // 通用光学绘图工具（基于 700 x 420 虚拟画布）
+      // ========================
+      function drawRay(x1, y1, x2, y2, color, width = 3, dashed = false) {
+        ctx.save();
+        ctx.strokeStyle = color; ctx.fillStyle = color;
+        ctx.lineWidth = width; ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        if (!dashed) {
+          const p = (sim.t * 0.015) % 1;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * p, y1 + (y2 - y1) * p, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawBadge(x, y, text, color) {
+        ctx.save();
+        ctx.font = 'bold 12px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(text).width;
+        const bx = Math.max(tw / 2 + 10, Math.min(VW - tw / 2 - 10, x));
+        const by = Math.max(22, Math.min(VH - 22, y));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath(); ctx.roundRect(bx - tw / 2 - 6, by - 11, tw + 12, 22, 6); ctx.fill();
+        ctx.fillStyle = color;
+        ctx.fillText(text, bx, by);
+        ctx.restore();
+      }
+
+      // ========================
+      // 全部光现象动态场景绘制
+      // ========================
+      function drawScene(sceneKey, reveal = true, interactive = false) {
+        const showR = reveal && sim.showRays;
+
+        if (sceneKey === 'pinhole') {
+          const cy = 225;
+          const candleX = 135;
+          const holeX = 325;
+          const screenX = holeX + (interactive ? sim.pinholeDist : 180);
+          const u = holeX - candleX;
+          const v = screenX - holeX;
+          const hObj = 78;
+          const hImg = hObj * (v / u);
+
+          // 蜡烛
+          ctx.fillStyle = '#e2e8f0'; ctx.fillRect(candleX - 10, cy + 4, 20, 74);
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.ellipse(candleX, cy - hObj + 18, 12, 24, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.ellipse(candleX, cy - hObj + 22, 6, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('蜡烛(物)', candleX, cy + 98);
+
+          // 带小孔的遮光板
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(holeX - 6, 70, 12, cy - 78);
+          ctx.fillRect(holeX - 6, cy + 8, 12, 130);
+          ctx.fillStyle = '#94a3b8'; ctx.fillText('小孔', holeX, 58);
+
+          // 光屏 + 倒立实像
+          ctx.fillStyle = '#334155'; ctx.fillRect(screenX, 68, 14, 285);
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.ellipse(screenX - 4, cy + hImg - 18, 10 * (v / u), 22 * (v / u), 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.fillText('光屏(倒立实像)', screenX, 58);
+
+          if (showR) {
+            drawRay(candleX, cy - hObj, screenX, cy + hImg, '#fbbf24', 2.8, false);
+            drawRay(candleX, cy + 68, screenX, cy - 68 * (v / u), '#38bdf8', 2.5, false);
+            drawBadge(VW / 2, 372, '原理：光的直线传播 · 成像特征：倒立的实像', '#4ade80');
+          }
+          if (interactive) {
+            const sz = v > u + 12 ? '放大倒立实像' : (v < u - 12 ? '缩小倒立实像' : '等大倒立实像');
+            document.getElementById('pinhole-val').textContent = sz;
+            document.getElementById('canvas-badge-hint').textContent = `小孔成像：${sz}（光的直线传播）`;
+            updateHUD('光学原理', '光的直线传播', '同种均匀介质', '成像特征', sz, '实际光线会聚', '像的形状', '只看物体形状', '与小孔形状无关', '典型代表', '小孔 / 树荫光斑', '必考实像！');
+            setNote(`小孔成像中，蜡烛顶部发出的光沿直线穿过小孔射到光屏下方，底部光射到上方，形成${sz}！拖动滑块改变光屏距离可调节像的大小。`);
+          }
+        } else if (sceneKey === 'spots') {
+          // 树荫光斑 & 凿壁借光
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(110, 82, 32, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('太阳', 110, 130);
+          // 树叶遮挡层（带不规则缝隙）
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(260, 60, 18, 118); ctx.fillRect(260, 198, 18, 132);
+          ctx.fillStyle = '#86efac'; ctx.fillText('树叶缝隙 / 墙孔', 270, 46);
+          // 地面圆形光斑
+          ctx.fillStyle = '#334155'; ctx.fillRect(380, 315, 260, 20);
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.ellipse(510, 322, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
+          if (showR) {
+            drawRay(110, 50, 540, 322, '#fbbf24', 2.8, false);
+            drawRay(110, 114, 480, 322, '#fbbf24', 2.8, false);
+            drawBadge(510, 286, '圆形光斑 = 太阳的倒立实像！', '#fde047');
+          }
+          if (interactive) {
+            document.getElementById('canvas-badge-hint').textContent = '树荫下的圆形光斑 & 凿壁借光（光的直线传播）';
+            updateHUD('光学原理', '光的直线传播', '光在空气沿直线走', '光斑本质', '太阳倒立实像', '小孔成像原理', '易错点', '与缝隙形状无关', '缝隙方斑仍圆', '同类成语', '凿壁借光/一叶障目', '全属直线传播');
+            setNote('树荫下的圆形光斑不是树叶缝隙的影子，而是太阳通过树叶缝隙小孔成像形成的倒立实像！凿壁借光、一叶障目也都是光的直线传播。');
+          }
+        } else if (sceneKey === 'eclipse') {
+          const isSolar = (interactive ? sim.eclipsePos : 15) < 50;
+          const cy = 215;
+          // 太阳
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(105, cy, 48, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('太阳', 105, cy + 72);
+
+          const earthX = isSolar ? 520 : 340;
+          const moonX = isSolar ? 320 : 540;
+
+          if (showR) {
+            drawRay(140, cy - 36, 610, cy - 10, '#fbbf24', 2.5, false);
+            drawRay(140, cy + 36, 610, cy + 10, '#fbbf24', 2.5, false);
+            // 阴影区
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.beginPath();
+            ctx.moveTo(isSolar ? moonX : earthX, cy - 28);
+            ctx.lineTo(620, cy - 42); ctx.lineTo(620, cy + 42);
+            ctx.lineTo(isSolar ? moonX : earthX, cy + 28);
+            ctx.closePath(); ctx.fill();
+          }
+
+          // 地球与月球
+          ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(earthX, cy, 32, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.fillText('地球', earthX, cy + 52);
+          ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(moonX, cy, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e2e8f0'; ctx.fillText('月球', moonX, cy + 36);
+          drawBadge(VW / 2, 66, isSolar ? '日食：月球在日地之间，挡住射向地球的阳光' : '月食：地球在日月之间，挡住射向月球的阳光', '#fde047');
+
+          if (interactive) {
+            document.getElementById('eclipse-val').textContent = isSolar ? '日食（月在中间）' : '月食（地在中间）';
+            document.getElementById('canvas-badge-hint').textContent = isSolar ? '日食演示（光的直线传播）' : '月食演示（光的直线传播）';
+            updateHUD('光学原理', '光的直线传播', '天体遮挡形成本影', '当前现象', isSolar ? '日食' : '月食', isSolar ? '太阳-月球-地球' : '太阳-地球-月球', '本质', '阴影暗区', '不是反射或折射', '易错区分', '影子≠倒影', '直线传播');
+            setNote(isSolar ? '日食：月球运行到太阳和地球之间，由于光沿直线传播，月球挡住了射向地球的太阳光！' : '月食：地球运行到太阳和月球之间，地球的影子落到月球上形成月食，同样是光的直线传播！');
+          }
+        } else if (sceneKey === 'tower') {
+          const wy = 242;
+          const th = interactive ? sim.towerH : 105;
+          // 水面
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.32)'; ctx.fillRect(40, wy, VW - 80, 145);
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(40, wy); ctx.lineTo(VW - 40, wy); ctx.stroke();
+
+          // 岸上宝塔（实物体）
+          const tx = 210;
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.moveTo(tx, wy - th); ctx.lineTo(tx - 32, wy); ctx.lineTo(tx + 32, wy); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('岸上宝塔', tx, wy - th - 14);
+
+          // 水中倒影（等大虚像！）
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.42)';
+          ctx.beginPath(); ctx.moveTo(tx, wy + th); ctx.lineTo(tx - 32, wy); ctx.lineTo(tx + 32, wy); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#7dd3fc'; ctx.fillText('水中倒影(等大虚像)', tx, wy + th + 18);
+
+          // 人眼
+          const ex = 530, ey = 128;
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(ex, ey, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex - 9, ey - 2, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.fillText('人眼', ex, ey - 28);
+
+          if (showR) {
+            // 反射点
+            const ox = tx + (ex - tx) * (th / (th + (wy - ey)));
+            drawRay(tx, wy - th, ox, wy, '#fbbf24', 3.5, false);
+            drawRay(ox, wy, ex - 12, ey, '#34d399', 3.5, false);
+            drawRay(ox, wy, tx, wy + th, '#38bdf8', 2.5, true);
+            drawBadge(450, 355, '原理：光的反射 · 成像特征：等大对称虚像', '#34d399');
+          }
+          if (interactive) {
+            document.getElementById('canvas-badge-hint').textContent = '水中的宝塔倒影（光的反射 · 等大虚像）';
+            updateHUD('光学原理', '光的反射', '平静水面相当于平面镜', '成像特征', '等大对称虚像', '反向延长线会聚', '像距与物距', '完全相等', '与水深无关', '典型代表', '倒影 / 镜花水月', '必考虚像！');
+            setNote('水中的宝塔倒影是宝塔发出的光经平静水面反射进入人眼，反向延长线在水下交成等大对称的虚像！记住：所有倒影都是光的反射！');
+          }
+        } else if (sceneKey === 'pencil') {
+          const wy = 225;
+          // 透明水杯
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.fillRect(150, wy, 260, 145);
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+          ctx.strokeRect(150, 110, 260, 260);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(150, wy); ctx.lineTo(410, wy); ctx.stroke();
+
+          // 水上铅笔 + 实际水下铅笔 + 看到的偏高虚像铅笔
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(220, 95); ctx.lineTo(275, wy); ctx.stroke();
+          // 实际水下部分
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(275, wy); ctx.lineTo(335, 350); ctx.stroke();
+          // 看到的偏高虚像
+          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(275, wy); ctx.lineTo(355, 302); ctx.stroke();
+
+          // 人眼
+          const ex = 550, ey = 128;
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(ex, ey, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex - 9, ey - 2, 4, 0, Math.PI * 2); ctx.fill();
+
+          if (showR) {
+            drawRay(335, 350, 392, wy, '#fbbf24', 3, false);
+            drawRay(392, wy, ex - 12, ey, '#34d399', 3.5, false);
+            drawRay(392, wy, 355, 302, '#38bdf8', 2.5, true);
+            drawBadge(525, 290, '看到的偏高虚像（向上弯折！）', '#38bdf8');
+            drawBadge(525, 345, '真实铅笔在更深处', '#94a3b8');
+          }
+          if (interactive) {
+            document.getElementById('canvas-badge-hint').textContent = '水杯中“折断”的铅笔（光的折射 · 虚像）';
+            updateHUD('光学原理', '光的折射', '水→空气远离法线偏折', '成像特征', '偏高的虚像', '反向延长线交点', '生活类比', '池水变浅/叉鱼', '叉鱼瞄准下方！', '关键词', '水浅 / 折断 / 鱼', '必考折射！');
+            setNote('水下铅笔反射的光从水斜射入空气时远离法线偏折，人眼逆着折射光看到一个位置偏高的虚像，所以铅笔看起来在水面处“向上弯折”！');
+          }
+        } else if (sceneKey === 'mirage') {
+          // 海市蜃楼：不均匀空气层使光线弯曲
+          ctx.fillStyle = '#0369a1'; ctx.fillRect(40, 305, VW - 80, 75);
+          // 远方实船
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(105, 275, 70, 30);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('远方实景', 140, 265);
+          // 空中虚像
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.55)'; ctx.fillRect(110, 96, 76, 32);
+          ctx.fillStyle = '#7dd3fc'; ctx.fillText('空中虚像(海市蜃楼)', 155, 84);
+          // 人眼
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(560, 270, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1'; ctx.fillText('观察者', 560, 308);
+
+          if (showR) {
+            ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(145, 275); ctx.quadraticCurveTo(350, 125, 544, 268); ctx.stroke();
+            ctx.restore();
+            drawRay(544, 268, 175, 112, '#38bdf8', 2.5, true);
+            drawBadge(405, 130, '不均匀空气层连续折射弯曲！', '#fde047');
+          }
+          if (interactive) {
+            document.getElementById('canvas-badge-hint').textContent = '海市蜃楼（不均匀空气 · 光的折射 · 虚像）';
+            updateHUD('光学原理', '光的折射', '空气密度不均匀', '成像特征', '高空虚像', '逆着光线看过去', '易错陷阱', '不是光的反射！', '一定选光的折射', '同类考题', '磨冰取火/彩虹', '全属光的折射');
+            setNote('海市蜃楼绝不是光的反射！它是远方景物的光穿过密度不均匀的空气层发生连续折射弯曲进入人眼，使人看到高空中的虚像！');
+          }
+        } else if (sceneKey === 'icefire') {
+          // 磨冰取火：冰凸透镜会聚太阳光
+          const lx = 340, cy = 220;
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.45)';
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(lx, cy, 24, 96, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('冰制凸透镜', lx, 108);
+
+          // 干草焦点着火
+          const fx = 550;
+          ctx.fillStyle = '#92400e'; ctx.fillRect(fx - 20, cy + 16, 44, 24);
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.arc(fx, cy, 14 + Math.sin(sim.t * 0.15) * 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.fillText('焦点点燃干草🔥', fx, cy + 56);
+
+          if (showR) {
+            [-64, -32, 0, 32, 64].forEach(dy => {
+              drawRay(80, cy + dy, lx, cy + dy, '#fbbf24', 3, false);
+              drawRay(lx, cy + dy, fx, cy, '#34d399', 3, false);
+            });
+            drawBadge(VW / 2, 368, '磨冰取火 = 凸透镜对光的折射会聚作用！', '#fde047');
+          }
+          if (interactive) {
+            document.getElementById('canvas-badge-hint').textContent = '磨冰取火（冰凸透镜 · 光的折射）';
+            updateHUD('光学原理', '光的折射', '凸透镜会聚太阳光', '冰块形状', '中间厚边缘薄', '相当于凸透镜', '核心作用', '会聚光线生热', '点燃焦点处干草', '高频出处', '《博物志》典故', '必考折射！');
+            setNote('古人把透明冰块磨成中间厚、边缘薄的凸透镜，太阳光经凸透镜发生【光的折射】会聚在焦点处，温度升高点燃艾草！');
+          }
+        } else {
+          // fishcloud：鱼在云中游（一图两理！）
+          const wy = 225;
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.32)'; ctx.fillRect(40, wy, VW - 80, 155);
+          ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(40, wy); ctx.lineTo(VW - 40, wy); ctx.stroke();
+          // 云与云倒影
+          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('☁️ 天上白云', 175, 95);
+          ctx.globalAlpha = 0.5; ctx.fillText('☁️ 云倒影(反射虚像)', 175, 345); ctx.globalAlpha = 1;
+          // 鱼与鱼虚像
+          ctx.fillStyle = '#fbbf24'; ctx.fillText('🐟 看到的鱼(折射虚像)', 440, 275);
+          ctx.globalAlpha = 0.45; ctx.fillText('🐟 真实鱼(更深处)', 440, 355); ctx.globalAlpha = 1;
+          if (showR) {
+            drawBadge(VW / 2, 52, '一图两理：水中的“云”=光的反射，水中的“鱼”=光的折射！', '#fde047');
+          }
+        }
+      }
+
+      function updateHUD(l1, v1, s1, l2, v2, s2, l3, v3, s3, l4, v4, s4) {
+        document.getElementById('h1-lbl').textContent = l1; document.getElementById('h1-val').textContent = v1; document.getElementById('h1-sub').textContent = s1;
+        document.getElementById('h2-lbl').textContent = l2; document.getElementById('h2-val').textContent = v2; document.getElementById('h2-sub').textContent = s2;
+        document.getElementById('h3-lbl').textContent = l3; document.getElementById('h3-val').textContent = v3; document.getElementById('h3-sub').textContent = s3;
+        document.getElementById('h4-lbl').textContent = l4; document.getElementById('h4-val').textContent = v4; document.getElementById('h4-sub').textContent = s4;
+      }
+      function setNote(txt) { document.getElementById('note-text').textContent = txt; }
+
+      // ========================
+      // 诗词问答 / 极速分类 / 10题闯关 UI
+      // ========================
+      function renderPoemUI() {
+        const pc = poemCases[sim.poemIdx];
+        document.querySelectorAll('.poem-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.poem, 10) === sim.poemIdx));
+        document.getElementById('poem-tag').textContent = pc.tag;
+        document.getElementById('poem-q-text').textContent = pc.q;
+        document.getElementById('poem-step-indicator').textContent = `典例 ${sim.poemIdx + 1} / ${poemCases.length}`;
+        document.getElementById('canvas-badge-hint').textContent = `诗词/生活典例 ${sim.poemIdx + 1}：${pc.name}`;
+
+        const wrap = document.getElementById('poem-opts');
+        wrap.innerHTML = '';
+        pc.opts.forEach((opt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          let cls = 'w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-all active:scale-[0.99] ';
+          if (sim.poemChosen === null) cls += 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50 text-slate-800';
+          else if (i === pc.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800';
+          else if (i === sim.poemChosen) cls += 'bg-rose-50 border-rose-400 text-rose-700';
+          else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          btn.className = cls;
+          btn.addEventListener('click', () => { sim.poemChosen = i; renderPoemUI(); });
+          wrap.appendChild(btn);
+        });
+
+        const rep = document.getElementById('poem-reply');
+        if (sim.poemChosen !== null) {
+          rep.classList.remove('hidden');
+          const ok = sim.poemChosen === pc.ans;
+          rep.className = ok ? 'p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-xs sm:text-sm leading-relaxed' : 'p-3 rounded-xl border border-rose-200 bg-rose-50 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('poem-reply-title').textContent = ok ? '答对啦！光现象一眼辨明！' : '容易混淆哦，看贾老师解析：';
+          document.getElementById('poem-reply-title').className = ok ? 'font-bold text-emerald-700 mb-1' : 'font-bold text-rose-700 mb-1';
+          document.getElementById('poem-reply-text').textContent = pc.explain;
+        } else {
+          rep.classList.add('hidden');
+        }
+        updateHUD('当前典例', pc.name, '诗词成语转化', '辨别抓手', '看是否跨介质', '同介质/反射/跨介质', '虚实提醒', '小孔是实像', '倒影折射多虚像', '答题状态', sim.poemChosen === null ? '等待作答' : '已揭晓解析', '点击下一典例');
+        setNote('辨别诗词成语记住三句话：“影子小孔日月食”=直线传播；“倒影镜子波光”=光的反射；“水浅折断海市磨冰”=光的折射！');
+      }
+
+      function renderSortUI() {
+        const sc = sortCards[sim.sortIdx];
+        document.getElementById('sort-card-text').textContent = sc.text;
+        document.getElementById('sort-score-pill').textContent = `连对 ${sim.sortStreak} 题`;
+        document.getElementById('canvas-badge-hint').textContent = `极速归类挑战：${sc.text}`;
+        updateHUD('速辨卡片', `${sim.sortIdx + 1} / ${sortCards.length}`, '点击下方三选一', '当前连对', `${sim.sortStreak} 题`, '保持手感！', '实像代表', '小孔/树荫光斑', '直线传播', '虚像代表', '倒影/水浅/海市', '反射与折射');
+        setNote('用3秒极速归类训练条件反射：看到“倒影”秒选反射，看到“水浅/海市/磨冰”秒选折射，看到“影子/小孔/日月食”秒选直线传播！');
+      }
+
+      function renderQuizUI() {
+        const q = quiz.items[quiz.idx];
+        const answered = quiz.answers.filter(a => a !== null).length;
+        document.getElementById('quiz-round-badge').textContent = quiz.round === 1 ? '第 1 轮（全考点）' : `第 ${quiz.round} 轮（错题强化）`;
+        document.getElementById('quiz-status-badge').textContent = quiz.submitted ? '已统一批改' : `已答 ${answered} / 10`;
+        document.getElementById('quiz-tag').textContent = `第 ${quiz.idx + 1} 题 · 考点：${topicNames[q.topic]}`;
+        document.getElementById('quiz-question').textContent = q.q;
+        document.getElementById('canvas-badge-hint').textContent = `闯关第 ${quiz.idx + 1} / 10 题（${quiz.submitted ? '已揭晓光路' : '交卷后揭晓光路'}）`;
+
+        const nav = document.getElementById('quiz-nav-grid');
+        nav.innerHTML = '';
+        quiz.items.forEach((it, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = `${i + 1}`;
+          const a = quiz.answers[i];
+          let cls = 'min-h-[36px] py-1.5 rounded-lg text-xs font-bold border active:scale-95 ';
+          if (i === quiz.idx) cls += 'bg-blue-600 text-white border-blue-600 shadow-sm';
+          else if (!quiz.submitted) cls += a !== null ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-slate-100 text-slate-600 border-slate-200';
+          else cls += a === it.ans ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-rose-100 text-rose-700 border-rose-300';
+          b.className = cls;
+          b.addEventListener('click', () => { quiz.idx = i; renderQuizUI(); });
+          nav.appendChild(b);
+        });
+
+        const optWrap = document.getElementById('quiz-options');
+        optWrap.innerHTML = '';
+        const chosen = quiz.answers[quiz.idx];
+        q.opts.forEach((txt, oi) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = txt;
+          let cls = 'w-full min-h-[46px] text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition-all active:scale-[0.99] ';
+          if (!quiz.submitted) {
+            cls += chosen === oi ? 'bg-blue-50 border-blue-500 text-blue-800 font-bold ring-1 ring-blue-400' : 'bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-800';
+          } else {
+            if (oi === q.ans) cls += 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold';
+            else if (oi === chosen && chosen !== q.ans) cls += 'bg-rose-50 border-rose-400 text-rose-700 line-through';
+            else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            if (quiz.submitted) return;
+            quiz.answers[quiz.idx] = oi;
+            document.getElementById('quiz-warn').classList.add('hidden');
+            renderQuizUI();
+          });
+          optWrap.appendChild(btn);
+        });
+
+        document.getElementById('btn-quiz-submit').classList.toggle('hidden', quiz.submitted);
+        document.getElementById('quiz-result-box').classList.toggle('hidden', !quiz.submitted);
+
+        if (quiz.submitted) {
+          const okCount = quiz.items.reduce((acc, it, i) => acc + (quiz.answers[i] === it.ans ? 1 : 0), 0);
+          const wrongSet = new Set();
+          quiz.items.forEach((it, i) => { if (quiz.answers[i] !== it.ans) wrongSet.add(it.topic); });
+          quiz.weakTopics = Array.from(wrongSet);
+
+          const sumCard = document.getElementById('quiz-summary-card');
+          const scoreEl = document.getElementById('quiz-final-score');
+          const pillEl = document.getElementById('quiz-mastery-pill');
+          const weakEl = document.getElementById('quiz-weak-info');
+          const adaptBtn = document.getElementById('btn-quiz-adaptive');
+
+          scoreEl.textContent = `本轮得分：${okCount * 10} / 100 分（对 ${okCount} 题）`;
+          if (okCount === 10) {
+            sumCard.className = 'p-3.5 rounded-xl border border-emerald-300 bg-emerald-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-emerald-800';
+            pillEl.textContent = '10/10 全对通关！';
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-emerald-600 text-white shrink-0';
+            weakEl.textContent = '太棒了！你已经彻底掌握了三大光现象与古诗词的全部辨别套路！';
+            weakEl.className = 'text-xs sm:text-sm text-emerald-800 leading-relaxed';
+            adaptBtn.textContent = '再刷一套新题巩固手感';
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          } else {
+            const weakStr = quiz.weakTopics.map(k => topicNames[k]).join('、');
+            sumCard.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50 space-y-2.5';
+            scoreEl.className = 'text-base font-bold text-rose-800';
+            pillEl.textContent = `错 ${10 - okCount} 题 · 需强化`;
+            pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full font-bold bg-rose-600 text-white shrink-0';
+            weakEl.textContent = `薄弱知识点诊断：${weakStr}。点击下方按钮，系统将侧重这些错题知识点重新生成 10 道题，直到全对为止！`;
+            weakEl.className = 'text-xs sm:text-sm text-rose-900 leading-relaxed';
+            adaptBtn.textContent = `侧重错题知识点，重新生成 10 道题（第 ${quiz.round + 1} 轮）`;
+            adaptBtn.className = 'w-full min-h-[46px] py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm';
+          }
+
+          const isCurOk = chosen === q.ans;
+          const expCard = document.getElementById('quiz-explain-card');
+          expCard.className = isCurOk ? 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs sm:text-sm leading-relaxed' : 'p-3.5 rounded-xl border border-rose-200 bg-rose-50/80 text-xs sm:text-sm leading-relaxed';
+          document.getElementById('quiz-exp-status').textContent = isCurOk ? '本题回答正确！' : `本题答错（正确答案：${['A', 'B', 'C', 'D'][q.ans]}）`;
+          document.getElementById('quiz-exp-status').className = isCurOk ? 'font-bold text-sm text-emerald-700' : 'font-bold text-sm text-rose-700';
+          document.getElementById('quiz-exp-text').textContent = q.exp;
+        }
+        updateHUD('当前题号', `第 ${quiz.idx + 1} / 10 题`, `第 ${quiz.round} 轮测试`, '本题考点', topicNames[q.topic], '三大光现象综合', '批改方式', quiz.submitted ? '已统一批改' : '交卷后统一解析', '交卷前不剧透', '通关目标', '10 / 10 全对', '错题自适应重练');
+      }
+
+      // ========================
+      // 事件绑定
+      // ========================
+      function switchTab(t) {
+        sim.tab = t; sim.t = 0;
+        document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+        document.getElementById('mobile-stage-pill').textContent = tabLabels[t] || '';
+        ['three', 'poem', 'sort', 'quiz'].forEach(k => document.getElementById(`panel-${k}`).classList.toggle('hidden', k !== t));
+        document.getElementById('panel-note').classList.toggle('hidden', t === 'quiz');
+        if (t === 'poem') renderPoemUI();
+        else if (t === 'sort') renderSortUI();
+        else if (t === 'quiz') {
+          if (quiz.items.length === 0) generateQuizRound([]);
+          renderQuizUI();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('chk-rays').addEventListener('change', e => { sim.showRays = e.target.checked; });
+      document.getElementById('btn-replay-anim').addEventListener('click', () => { sim.t = 0; });
+      document.getElementById('btn-pin-canvas').addEventListener('click', () => {
+        sim.pinMobile = !sim.pinMobile;
+        const btn = document.getElementById('btn-pin-canvas');
+        btn.textContent = sim.pinMobile ? '吸顶：开' : '吸顶：关';
+        btn.classList.toggle('bg-blue-600', sim.pinMobile);
+        btn.classList.toggle('text-white', sim.pinMobile);
+        canvasSection.classList.toggle('sticky', sim.pinMobile);
+        canvasSection.classList.toggle('top-14', sim.pinMobile);
+      });
+
+      // 模块 1 控件
+      document.querySelectorAll('.cat-btn').forEach(b => b.addEventListener('click', () => {
+        sim.cat = b.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x.dataset.cat === sim.cat));
+        ['straight', 'reflect', 'refract'].forEach(k => document.getElementById(`cat-${k}-box`).classList.toggle('hidden', k !== sim.cat));
+        if (sim.cat === 'straight') sim.sub = 'pinhole';
+        else if (sim.cat === 'reflect') sim.sub = 'tower';
+        else sim.sub = 'pencil';
+        document.querySelectorAll('.sub-btn').forEach(x => x.classList.toggle('active', x.dataset.sub === sim.sub));
+        document.getElementById('ctrl-pinhole').classList.toggle('hidden', sim.sub !== 'pinhole');
+        document.getElementById('ctrl-eclipse').classList.toggle('hidden', sim.sub !== 'eclipse');
+      }));
+
+      document.querySelectorAll('.sub-btn').forEach(b => b.addEventListener('click', () => {
+        sim.sub = b.dataset.sub;
+        document.querySelectorAll('.sub-btn').forEach(x => x.classList.toggle('active', x.dataset.sub === sim.sub));
+        document.getElementById('ctrl-pinhole').classList.toggle('hidden', sim.sub !== 'pinhole');
+        document.getElementById('ctrl-eclipse').classList.toggle('hidden', sim.sub !== 'eclipse');
+      }));
+
+      document.getElementById('slider-pinhole').addEventListener('input', e => { sim.pinholeDist = parseInt(e.target.value, 10); });
+      document.getElementById('slider-eclipse').addEventListener('input', e => { sim.eclipsePos = parseInt(e.target.value, 10); });
+      document.getElementById('slider-tower').addEventListener('input', e => { sim.towerH = parseInt(e.target.value, 10); });
+
+      // 模块 2 控件
+      document.querySelectorAll('.poem-btn').forEach(b => b.addEventListener('click', () => {
+        sim.poemIdx = parseInt(b.dataset.poem, 10); sim.poemChosen = null; renderPoemUI();
+      }));
+      document.getElementById('btn-poem-next').addEventListener('click', () => {
+        sim.poemIdx = (sim.poemIdx + 1) % poemCases.length; sim.poemChosen = null; renderPoemUI();
+      });
+
+      // 模块 3 极速分类
+      document.querySelectorAll('.sort-guess').forEach(b => b.addEventListener('click', () => {
+        const sc = sortCards[sim.sortIdx];
+        const ok = b.dataset.guess === sc.ans;
+        const fb = document.getElementById('sort-feedback');
+        fb.classList.remove('hidden');
+        if (ok) {
+          sim.sortStreak++;
+          fb.className = 'p-2.5 rounded-xl text-xs sm:text-sm font-semibold text-left bg-emerald-50 border border-emerald-200 text-emerald-800';
+          fb.textContent = `✅ 秒杀正确！${sc.tip}`;
+        } else {
+          sim.sortStreak = 0;
+          fb.className = 'p-2.5 rounded-xl text-xs sm:text-sm font-semibold text-left bg-rose-50 border border-rose-200 text-rose-800';
+          fb.textContent = `❌ 记牢原理：${sc.tip}`;
+        }
+        sim.sortIdx = (sim.sortIdx + 1) % sortCards.length;
+        renderSortUI();
+      }));
+
+      // 模块 4 控件
+      document.getElementById('btn-quiz-prev').addEventListener('click', () => { quiz.idx = Math.max(0, quiz.idx - 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-next').addEventListener('click', () => { quiz.idx = Math.min(9, quiz.idx + 1); renderQuizUI(); });
+      document.getElementById('btn-quiz-submit').addEventListener('click', () => {
+        const left = quiz.answers.filter(a => a === null).length;
+        if (left > 0) {
+          document.getElementById('quiz-warn-text').textContent = `还有 ${left} 道题未选，确定现在交卷吗？`;
+          document.getElementById('quiz-warn').classList.remove('hidden');
+        } else { quiz.submitted = true; renderQuizUI(); }
+      });
+      document.getElementById('btn-quiz-force-submit').addEventListener('click', () => {
+        document.getElementById('quiz-warn').classList.add('hidden');
+        quiz.submitted = true; renderQuizUI();
+      });
+      document.getElementById('btn-quiz-adaptive').addEventListener('click', () => {
+        quiz.round++; generateQuizRound(quiz.weakTopics); renderQuizUI();
+      });
+
+      // 主渲染循环
+      let rafId = null;
+      function loop() {
+        sim.t++;
+        ctx.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0);
+        ctx.clearRect(0, 0, sim.cssW, sim.cssH);
+
+        const scale = Math.min(sim.cssW / VW, sim.cssH / VH);
+        ctx.translate((sim.cssW - VW * scale) / 2, (sim.cssH - VH * scale) / 2);
+        ctx.scale(scale, scale);
+
+        if (sim.tab === 'three') drawScene(sim.sub, true, true);
+        else if (sim.tab === 'poem') drawScene(poemCases[sim.poemIdx].scene, sim.poemChosen !== null, false);
+        else if (sim.tab === 'sort') drawScene(sortCards[sim.sortIdx].scene, true, false);
+        else if (sim.tab === 'quiz' && quiz.items.length > 0) drawScene(quiz.items[quiz.idx].scene, quiz.submitted, false);
+
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        sim.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sim.cssW = Math.max(280, Math.floor(rect.width));
+        sim.cssH = Math.max(210, Math.floor(rect.height));
+        canvas.width = Math.floor(sim.cssW * sim.dpr);
+        canvas.height = Math.floor(sim.cssH * sim.dpr);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        switchTab('three');
+        if (rafId) cancelAnimationFrame(rafId);
+        loop();
+      });
+    })();
+  </script>
+</body>
+</html>

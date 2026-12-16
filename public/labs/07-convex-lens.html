@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>凸透镜成像规律与动态难题实验室 | 沪上物理贾老师</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 42%, #1e293b 0%, #0f172a 100%);
+      touch-action: none;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+    }
+    .rule-card {
+      transition: all 0.18s ease;
+    }
+    .rule-card.active {
+      background-color: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+    .opt-btn {
+      transition: all 0.15s ease;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- 顶部导航与个人标志 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="brand-badge text-white pl-1.5 pr-3.5 py-1 rounded-2xl shadow-sm flex items-center gap-2.5 shrink-0">
+          <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-10 h-10 rounded-full object-cover bg-white p-0.5 shadow-sm ring-2 ring-white/80 shrink-0" />
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold tracking-wide">沪上物理贾老师</div>
+            <div class="text-[10px] text-sky-100 hidden sm:block">初中物理 · 光学动态难题专攻</div>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">凸透镜成像规律 · 动态互动实验室</h1>
+          <p class="text-xs text-slate-500 hidden md:block">5条基本规律 → 水透镜与近/远视眼 → 10道动态难题互动实测</p>
+        </div>
+      </div>
+
+      <!-- 讲解顺序导航 -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:pb-0" aria-label="教学模块切换">
+        <button type="button" data-tab="basic" class="tab-btn active shrink-0 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+          一、5条规律与光具座
+        </button>
+        <button type="button" data-tab="eye" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+          二、水透镜与眼睛
+        </button>
+        <button type="button" data-tab="quiz" class="tab-btn shrink-0 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+          三、10道动态难题闯关
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体双栏工作区 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- 左侧：可交互光学实验台 Canvas（三大模块共享高清光学引擎！） -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
+      <div class="bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden relative">
+        <!-- 顶部状态提示 -->
+        <div class="px-3.5 py-2 bg-slate-950/85 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3 text-slate-300">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400 inline-block"></span>入射/折射光线</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>物体(蜡烛)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>所成的像</span>
+          </div>
+          <div id="canvas-hint" class="text-sky-300 font-medium">
+            可直接用鼠标/手指拖动光具座上的蜡烛与光屏！
+          </div>
+        </div>
+
+        <!-- Canvas 容器 -->
+        <div id="canvas-container" class="canvas-stage relative w-full h-[360px] sm:h-[430px] lg:h-[470px]">
+          <canvas id="opticsCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <!-- 右下角贾老师个人徽章 -->
+          <div class="pointer-events-none select-none absolute bottom-3 right-3 flex items-center gap-2 bg-slate-950/70 backdrop-blur-sm border border-slate-700/80 rounded-full pl-1.5 pr-3 py-1 shadow-lg">
+            <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-8 h-8 rounded-full object-cover bg-white p-0.5 shrink-0" />
+            <div class="leading-tight">
+              <div class="text-xs font-bold text-slate-100">沪上物理贾老师</div>
+              <div class="text-[10px] text-sky-300">光学动态实验室</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 画布底部快捷辅助条 -->
+        <div class="px-3.5 py-2.5 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-auto-screen" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+              自动对焦光屏
+            </button>
+            <button id="btn-toggle-block" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium">
+              遮挡上半透镜：关
+            </button>
+            <button id="btn-reset-bench" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium">
+              重置光具座
+            </button>
+          </div>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-rays" type="checkbox" checked class="rounded border-slate-600 bg-slate-800" />
+              <span>三条特殊光线</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="chk-labels" type="checkbox" checked class="rounded border-slate-600 bg-slate-800" />
+              <span>显示 F / 2F 刻度</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实时光学参数仪表盘 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">物距 u / 焦距 f</div>
+          <div id="hud-uf" class="mt-1 text-lg font-bold text-slate-900">u=30cm · f=10cm</div>
+          <div id="hud-zone" class="text-[11px] font-semibold text-blue-600">区间：u &gt; 2f</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">清晰像距 v</div>
+          <div id="hud-v" class="mt-1 text-lg font-bold text-emerald-600">15.0 cm</div>
+          <div id="hud-mag" class="text-[11px] text-slate-500">缩放倍数：0.50 倍</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">成像性质</div>
+          <div id="hud-nature" class="mt-1 text-base font-bold text-indigo-600">倒立 缩小 实像</div>
+          <div id="hud-app" class="text-[11px] text-slate-500">应用：照相机</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">光屏状态</div>
+          <div id="hud-screen" class="mt-1 text-base font-bold text-emerald-600">清晰成像！</div>
+          <div id="hud-screen-tip" class="text-[11px] text-slate-500">光屏正对像的位置</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：教学面板（随 Tab 切换） -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-3">
+      <!-- ================= 模块 1：5条基本规律 ================= -->
+      <div id="panel-basic" class="space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">一、5条基本规律速记与演示</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">点击切换演示</span>
+          </div>
+
+          <!-- 精确滑块 -->
+          <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">移动蜡烛（改变物距 u）</span>
+                <span id="basic-u-text" class="font-bold text-rose-600">u = 30 cm</span>
+              </div>
+              <input id="slider-u" type="range" min="4" max="44" step="0.5" value="30" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">移动光屏位置</span>
+                <span id="basic-scr-text" class="font-bold text-emerald-600">屏距 = 15 cm</span>
+              </div>
+              <input id="slider-scr" type="range" min="6" max="45" step="0.5" value="15" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">凸透镜焦距 f</span>
+                <span id="basic-f-text" class="font-bold text-blue-600">f = 10 cm</span>
+              </div>
+              <input id="slider-f" type="range" min="7" max="15" step="0.5" value="10" class="w-full" />
+            </div>
+          </div>
+
+          <!-- 5条规律卡片 -->
+          <div class="space-y-1.5" id="rules-list">
+            <button type="button" data-rule="1" class="rule-card active w-full text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-900">
+                <span>① u &gt; 2f（二倍焦距外）</span>
+                <span class="text-blue-600">照相机</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">f &lt; v &lt; 2f · 倒立、缩小、实像</div>
+            </button>
+            <button type="button" data-rule="2" class="rule-card w-full text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-900">
+                <span>② u = 2f（二倍焦距处）</span>
+                <span class="text-blue-600">测焦距</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">v = 2f · 倒立、等大、实像（大小分界点）</div>
+            </button>
+            <button type="button" data-rule="3" class="rule-card w-full text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-900">
+                <span>③ f &lt; u &lt; 2f（一二倍之间）</span>
+                <span class="text-blue-600">投影仪</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">v &gt; 2f · 倒立、放大、实像</div>
+            </button>
+            <button type="button" data-rule="4" class="rule-card w-full text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-900">
+                <span>④ u = f（焦点处）</span>
+                <span class="text-blue-600">平行光</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">不成像（虚实分界点，折射后平行射出）</div>
+            </button>
+            <button type="button" data-rule="5" class="rule-card w-full text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50">
+              <div class="flex justify-between items-center text-xs font-bold text-slate-900">
+                <span>⑤ u &lt; f（一倍焦距内）</span>
+                <span class="text-blue-600">放大镜</span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-0.5">物像同侧 · 正立、放大、虚像（光屏承接不到）</div>
+            </button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+            <div class="font-bold text-amber-900 mb-1">贾老师动态口诀（攻克难题核心）：</div>
+            <div>成实像时：<strong>物近像远像变大，物远像近像变小</strong>；</div>
+            <div>成虚像时：<strong>物近像近像变小，物远像远像变大</strong>！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 2：水透镜与眼睛 ================= -->
+      <div id="panel-eye" class="space-y-3 hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">二、水透镜与眼睛（近/远视核心）</h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-semibold">动态难点</span>
+          </div>
+
+          <!-- 注水 / 正常 / 抽水 三键切换 -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-water-in" type="button" class="py-2 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
+              注水（变厚/近视）
+            </button>
+            <button id="btn-water-normal" type="button" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+              正常眼睛
+            </button>
+            <button id="btn-water-out" type="button" class="py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
+              抽水（变薄/远视）
+            </button>
+          </div>
+
+          <!-- 连续水量/厚度调节滑块 -->
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">注射器调节水量（透镜厚薄 / 焦距）</span>
+              <span id="eye-water-text" class="font-bold text-emerald-600">正常状态 (f=10cm)</span>
+            </div>
+            <input id="slider-water" type="range" min="-4" max="4" step="0.5" value="0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+              <span>← 抽水(变薄/远视)</span>
+              <span>正常</span>
+              <span>注水(变厚/近视) →</span>
+            </div>
+          </div>
+
+          <!-- 核心逻辑链条对照卡片 -->
+          <div id="eye-chain-box" class="p-3 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 text-xs space-y-1.5">
+            <div class="font-bold text-sm text-emerald-800" id="eye-chain-title">正常眼睛：像刚好落在视网膜（光屏）上</div>
+            <div class="grid grid-cols-2 gap-1.5 text-slate-700 pt-1">
+              <div class="bg-white/80 p-1.5 rounded-lg">水透镜：<strong id="chain-water">水量适中</strong></div>
+              <div class="bg-white/80 p-1.5 rounded-lg">透镜厚薄：<strong id="chain-thick">正常厚度</strong></div>
+              <div class="bg-white/80 p-1.5 rounded-lg">焦距变化：<strong id="chain-f">焦距正常</strong></div>
+              <div class="bg-white/80 p-1.5 rounded-lg">睫状肌：<strong id="chain-muscle">正常调节</strong></div>
+              <div class="bg-white/80 p-1.5 rounded-lg">对应视力：<strong id="chain-vision">正常眼</strong></div>
+              <div class="bg-white/80 p-1.5 rounded-lg">像的位置：<strong id="chain-pos">恰好在光屏上</strong></div>
+            </div>
+          </div>
+
+          <!-- 矫正眼镜交互区 -->
+          <div class="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200 space-y-2">
+            <div class="text-xs font-bold text-indigo-900">保持光屏（视网膜）不动，戴眼镜矫正：</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-glass="none" class="glass-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-600">
+                不戴眼镜
+              </button>
+              <button type="button" data-glass="concave" class="glass-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300">
+                戴凹透镜(近视)
+              </button>
+              <button type="button" data-glass="convex" class="glass-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300">
+                戴凸透镜(远视)
+              </button>
+            </div>
+            <p id="eye-glass-tip" class="text-[11px] text-indigo-800 leading-relaxed">
+              试着先点击“注水（变厚/近视）”，观察像落到光屏前面变模糊，再点击“戴凹透镜”把像推回光屏！
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 模块 3：10道动态难题闯关 ================= -->
+      <div id="panel-quiz" class="space-y-3 hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-slate-900">三、10道动态难题实战</h2>
+              <span id="quiz-progress" class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">第 1 / 10 题</span>
+            </div>
+            <span id="quiz-score" class="text-xs font-bold text-emerald-600">得分：0 / 10</span>
+          </div>
+
+          <!-- 题号快捷跳转网格 -->
+          <div id="quiz-nav-grid" class="grid grid-cols-10 gap-1"></div>
+
+          <!-- 题目内容 -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div id="quiz-tag" class="text-[11px] font-bold text-blue-600 mb-1">考点：动态规律（物近像远像变大）</div>
+            <p id="quiz-question" class="text-sm font-semibold text-slate-900 leading-relaxed"></p>
+          </div>
+
+          <!-- 互动验证按钮（直接操作左侧实验台！） -->
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-quiz-demo" type="button" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
+              在左侧实验台动手演示本题变化
+            </button>
+            <button id="btn-quiz-reset-demo" type="button" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+              还原初始状态
+            </button>
+          </div>
+
+          <!-- 选项列表 -->
+          <div id="quiz-options" class="space-y-2"></div>
+
+          <!-- 答题反馈与贾老师解析 -->
+          <div id="quiz-feedback" class="hidden p-3 rounded-xl border text-xs leading-relaxed">
+            <div class="flex items-center justify-between mb-1">
+              <span id="quiz-fb-title" class="font-bold text-sm"></span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700">
+                <img src="../assets/avatar.png" alt="沪上物理贾老师" class="w-4 h-4 rounded-full bg-white" />
+                沪上物理贾老师解析
+              </span>
+            </div>
+            <p id="quiz-fb-text" class="text-slate-700"></p>
+          </div>
+
+          <!-- 上一题 / 下一题 -->
+          <div class="flex items-center justify-between pt-1">
+            <button id="btn-quiz-prev" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+              ← 上一题
+            </button>
+            <button id="btn-quiz-next" type="button" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+              下一题 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('opticsCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvas-container');
+
+      // ========================
+      // 全局光学系统状态（cm 坐标系：光具座 0 ~ 100 cm，透镜固定在 50 cm）
+      // ========================
+      const sim = {
+        tab: 'basic', // 'basic' | 'eye' | 'quiz'
+        u: 30,        // 物距 (cm)，物体位于 50 - u
+        f: 10,        // 凸透镜/水透镜焦距 (cm)
+        screenD: 15,  // 光屏距透镜距离 (cm)，光屏位于 50 + screenD
+        waterLevel: 0,// -4(抽水变薄) ~ 0(正常) ~ +4(注水变厚)
+        glass: 'none',// 'none' | 'concave'(凹透镜) | 'convex'(凸透镜)
+        blockTop: false, // 是否遮挡上半部分透镜
+        showRays: true,
+        showLabels: true,
+        objHeightCm: 7.5,
+        width: 800,
+        height: 460,
+        dragging: null // 'candle' | 'screen' | null
+      };
+
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+      // 计算含眼镜矫正后的等效焦距 f_eff
+      function getEffectiveF() {
+        let fEff = sim.f;
+        if (sim.glass === 'concave') {
+          // 凹透镜发散，等效焦距变长（把落在光屏前的像推后）
+          fEff = 1 / Math.max(0.02, (1 / sim.f) - 0.036);
+        } else if (sim.glass === 'convex') {
+          // 凸透镜会聚，等效焦距变短（把落在光屏后的像拉前）
+          fEff = 1 / ((1 / sim.f) + 0.036);
+        }
+        return fEff;
+      }
+
+      // 计算成像结果（薄透镜公式 1/u + 1/v = 1/f）
+      function solveOptics() {
+        const fEff = getEffectiveF();
+        const u = sim.u;
+        if (Math.abs(u - fEff) < 0.25) {
+          return { type: 'none', v: Infinity, m: 0, fEff };
+        }
+        const v = (u * fEff) / (u - fEff); // v > 0 为右侧实像，v < 0 为左侧虚像
+        const m = Math.abs(v / u);
+        return {
+          type: v > 0 ? 'real' : 'virtual',
+          v,
+          m,
+          fEff
+        };
+      }
+
+      // 坐标映射：光具座 0 ~ 100 cm -> Canvas x
+      function cmToX(cm) {
+        const pad = Math.max(32, sim.width * 0.06);
+        return pad + (cm / 100) * (sim.width - pad * 2);
+      }
+      function xToCm(x) {
+        const pad = Math.max(32, sim.width * 0.06);
+        return clamp(((x - pad) / (sim.width - pad * 2)) * 100, 2, 98);
+      }
+
+      // ========================
+      // 10道动态难题题库（每题绑定可交互实验初始状态与演示动作！）
+      // ========================
+      const quizData = [
+        {
+          tag: '考点 1：5条基本规律（照相机原理）',
+          q: '凸透镜焦距 f = 10 cm，将蜡烛放在距透镜 30 cm 处，移动光屏得到清晰像。此时成的像性质是？',
+          options: ['A. 倒立、放大的实像', 'B. 倒立、缩小的实像', 'C. 正立、放大的虚像', 'D. 倒立、等大的实像'],
+          ans: 1,
+          init: { u: 30, f: 10, screenD: 15, waterLevel: 0, glass: 'none', blockTop: false },
+          demoText: '在光具座上标出 u=30cm (>2f) 并对焦',
+          demo: () => { sim.u = 30; sim.f = 10; sim.screenD = 15; },
+          explain: '焦距 f = 10 cm，2f = 20 cm。物距 u = 30 cm > 2f，根据规律①，像距满足 f < v < 2f（算出 v = 15 cm），成倒立、缩小的实像，这是照相机的原理。'
+        },
+        {
+          tag: '考点 2：动态难题（物近像远像变大）',
+          q: '焦距 f = 10 cm，蜡烛原本在 u = 30 cm 处清晰成像。现将蜡烛向右移到 u = 16 cm 处，要再次得到清晰像，光屏应如何移动？像的大小如何变化？',
+          options: ['A. 向右移动（远离透镜），像变大', 'B. 向左移动（靠近透镜），像变小', 'C. 向右移动，像变小', 'D. 光屏不动，像变大'],
+          ans: 0,
+          init: { u: 30, f: 10, screenD: 15, waterLevel: 0, glass: 'none', blockTop: false },
+          demoText: '点击演示：蜡烛从 30cm 移至 16cm',
+          demo: () => { sim.u = 16; sim.f = 10; sim.screenD = 26.7; },
+          explain: '成实像时牢记“物近像远像变大”！蜡烛靠近透镜（30cm → 16cm，仍在 1f 以外），清晰像距由 15 cm 增大到 26.7 cm，因此光屏要向右远离透镜，且像明显变大！'
+        },
+        {
+          tag: '考点 3：二倍焦距测焦距',
+          q: '实验中当蜡烛距透镜 20 cm、光屏距透镜也是 20 cm 时，光屏上恰好出现一个倒立、等大的清晰像，则该凸透镜的焦距 f 为？',
+          options: ['A. 20 cm', 'B. 40 cm', 'C. 10 cm', 'D. 5 cm'],
+          ans: 2,
+          init: { u: 20, f: 10, screenD: 20, waterLevel: 0, glass: 'none', blockTop: false },
+          demoText: '点击验证：u = v = 20 cm 等大实像',
+          demo: () => { sim.u = 20; sim.f = 10; sim.screenD = 20; },
+          explain: '当 u = v = 2f 时成倒立、等大的实像。由 2f = 20 cm 可直接求得焦距 f = 10 cm，这是中考求焦距最常用的方法！'
+        },
+        {
+          tag: '考点 4：光路可逆（物屏互换）',
+          q: '焦距 f = 10 cm，蜡烛在 u = 30 cm 处、光屏在 v = 15 cm 处成倒立缩小实像。若保持透镜不动，将蜡烛与光屏位置互换（即 u = 15 cm、屏距 = 30 cm），光屏上会？',
+          options: ['A. 无法成像', 'B. 仍成清晰的倒立、放大实像', 'C. 成正立、放大虚像', 'D. 仍成倒立、缩小实像'],
+          ans: 1,
+          init: { u: 30, f: 10, screenD: 15, waterLevel: 0, glass: 'none', blockTop: false },
+          demoText: '点击演示：蜡烛与光屏互换位置！',
+          demo: () => { sim.u = 15; sim.f = 10; sim.screenD = 30; },
+          explain: '根据“光路可逆”原理，原本 u=30、v=15 能成清晰像，互换后 u=15（f<u<2f）、v=30（v>2f）必然再次在光屏上成清晰的像，且性质变为倒立、放大的实像！'
+        },
+        {
+          tag: '考点 5：遮挡半片透镜易错题',
+          q: '光屏上已成清晰的烛焰像，此时用一块不透明黑纸挡住凸透镜的上半部分，光屏上的像会怎样变化？',
+          options: ['A. 像只剩下一半', 'B. 像完全消失', 'C. 像依然完整，但亮度变暗', 'D. 像变小但亮度不变'],
+          ans: 2,
+          init: { u: 25, f: 10, screenD: 16.7, waterLevel: 0, glass: 'none', blockTop: false },
+          demoText: '点击演示：遮住凸透镜上半部分',
+          demo: () => { sim.blockTop = true; },
+          explain: '挡住上半部分透镜后，烛焰发出的无数光线仍能通过下半部分透镜折射会聚到原来的像点！因此像的形状依然完整、大小不变，只是通过的光线变少，像变暗了。'
+        },
+        {
+          tag: '考点 6：水透镜注水（近视眼成因）',
+          q: '向水透镜中注水，水透镜变厚，相当于眼睛的睫状肌收缩、焦距变短。此时烛焰所成的清晰像会落在原光屏（视网膜）的哪一侧？',
+          options: ['A. 光屏前面（更近的地方），模拟近视眼', 'B. 光屏后面（更远的地方），模拟远视眼', 'C. 仍在原光屏上不变', 'D. 变成正立虚像'],
+          ans: 0,
+          init: { u: 28, f: 10, screenD: 15.6, waterLevel: 0, glass: 'none', blockTop: false },
+          demoText: '点击演示：向水透镜注水变厚！',
+          demo: () => { sim.waterLevel = 3.5; sim.f = 10 - 3.5 * 0.85; },
+          explain: '水透镜注水 → 凸透镜变厚 → 折光能力变强、焦距变短 → 相当于睫状肌收缩、近视眼，光线提前会聚，像落在光屏（视网膜）前面！'
+        },
+        {
+          tag: '考点 7：水透镜抽水（远视眼成因）',
+          q: '从水透镜中抽水，水透镜变薄，相当于眼睛的睫状肌舒张、焦距变长。要想在光屏上重新得到清晰像，光屏应向哪边移动？',
+          options: ['A. 向左移动（靠近透镜）', 'B. 向右移动（远离透镜）', 'C. 光屏不动，蜡烛靠近透镜', 'D. 怎么移都无法成像'],
+          ans: 1,
+          init: { u: 28, f: 10, screenD: 15.6, waterLevel: 0, glass: 'none', blockTop: false },
+          demoText: '点击演示：从水透镜抽水变薄！',
+          demo: () => { sim.waterLevel = -3.5; sim.f = 10 - (-3.5) * 0.85; },
+          explain: '水透镜抽水 → 变薄、焦距变长（远视眼） → 光线推迟会聚，像落在原光屏后面（更远的地方），所以必须把光屏向右（远离透镜方向）移动才能接到清晰像！'
+        },
+        {
+          tag: '考点 8：近视眼戴镜矫正原理',
+          q: '水透镜注水后（模拟近视眼），像落在了光屏前面。若保持蜡烛和光屏（视网膜）不动，在透镜前加一片什么透镜能让清晰像重新落回光屏？',
+          options: ['A. 凸透镜（会聚光线，使像前移）', 'B. 凹透镜（发散光线，使像后移）', 'C. 平面镜', 'D. 玻璃砖'],
+          ans: 1,
+          init: { u: 28, f: 7.2, screenD: 15.6, waterLevel: 3.3, glass: 'none', blockTop: false },
+          demoText: '点击演示：戴上凹透镜（近视镜）！',
+          demo: () => { sim.glass = 'concave'; },
+          explain: '近视眼像成在视网膜前面，需要把像往后推。凹透镜对光线有发散作用，能延迟光线会聚，恰好把清晰像推回到视网膜（光屏）上！'
+        },
+        {
+          tag: '考点 9：摘掉远视眼镜动态难题',
+          q: '在远视（抽水变薄）的水透镜前放一片远视眼镜（凸透镜），光屏上恰好成清晰像。如果此时突然拿走这片远视眼镜，光屏应向哪边移动才能重新清晰成像？',
+          options: ['A. 向左靠近透镜', 'B. 向右远离透镜', 'C. 保持不动', 'D. 无法判断'],
+          ans: 1,
+          init: { u: 28, f: 12.8, screenD: 15.6, waterLevel: -3.3, glass: 'convex', blockTop: false },
+          demoText: '点击演示：拿走远视眼镜（凸透镜）！',
+          demo: () => { sim.glass = 'none'; },
+          explain: '远视眼镜（凸透镜）原本起到“提前会聚”的作用；拿走它之后，整体折光能力变弱，光线会聚变慢，像落到了原光屏后面（更远的地方），因此光屏要向右远离透镜！'
+        },
+        {
+          tag: '考点 10：眼睛看远切看近的动态调节',
+          q: '当你刚看完远处的黑板，低头看近处的课本（物距 u 变小）时，为了让像依然清晰落在视网膜（像距 v 不变）上，眼睛的睫状肌和晶状体应如何调节？',
+          options: ['A. 睫状肌舒张，晶状体变薄，焦距变长', 'B. 睫状肌收缩，晶状体变厚，焦距变短', 'C. 睫状肌不变，视网膜向后移动', 'D. 睫状肌收缩，晶状体变薄，焦距变长'],
+          ans: 1,
+          init: { u: 36, f: 11.2, screenD: 16.2, waterLevel: -1.4, glass: 'none', blockTop: false },
+          demoText: '点击演示：物体拉近 + 睫状肌收缩注水变厚！',
+          demo: () => { sim.u = 18; sim.waterLevel = 1.8; sim.f = 8.5; },
+          explain: '物体变近时（物近像远），原本像会跑到视网膜后面；但人的眼球深度（光屏位置）不能拉长，所以必须靠睫状肌收缩，把晶状体压厚（相当于水透镜注水），缩短焦距增强折光能力，把像拉回视网膜！'
+        }
+      ];
+
+      const quizState = {
+        idx: 0,
+        answers: new Array(quizData.length).fill(null) // 存储用户选的选项索引
+      };
+
+      // ========================
+      // 绘制光学实验台 Canvas
+      // ========================
+      function drawOptics() {
+        const W = sim.width;
+        const H = sim.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const axisY = H * 0.56;
+        const benchY = H - 54;
+        const lensX = cmToX(50);
+        const objX = cmToX(50 - sim.u);
+        const scrX = cmToX(50 + sim.screenD);
+        const pxPerCm = (cmToX(60) - cmToX(50)) / 10;
+        const objH = sim.objHeightCm * pxPerCm;
+        const sol = solveOptics();
+
+        // 1. 光具座底座与 0~100cm 刻度尺
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(cmToX(0) - 10, benchY, cmToX(100) - cmToX(0) + 20, 26);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cmToX(0) - 10, benchY, cmToX(100) - cmToX(0) + 20, 26);
+
+        ctx.font = '10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        for (let cm = 0; cm <= 100; cm += 5) {
+          const x = cmToX(cm);
+          const major = cm % 10 === 0;
+          ctx.beginPath();
+          ctx.moveTo(x, benchY);
+          ctx.lineTo(x, benchY + (major ? 10 : 5));
+          ctx.strokeStyle = major ? '#cbd5e1' : '#64748b';
+          ctx.stroke();
+          if (major) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText(`${cm}`, x, benchY + 21);
+          }
+        }
+
+        // 2. 主光轴
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(16, axisY);
+        ctx.lineTo(W - 16, axisY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. 焦点 F 与 2F 标记
+        if (sim.showLabels) {
+          const pts = [
+            { cm: 50 - 2 * sim.f, lbl: '2F', col: '#64748b' },
+            { cm: 50 - sim.f, lbl: 'F', col: '#38bdf8' },
+            { cm: 50 + sim.f, lbl: 'F', col: '#38bdf8' },
+            { cm: 50 + 2 * sim.f, lbl: '2F', col: '#64748b' }
+          ];
+          for (const pt of pts) {
+            if (pt.cm < 2 || pt.cm > 98) continue;
+            const px = cmToX(pt.cm);
+            ctx.beginPath();
+            ctx.arc(px, axisY, 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = pt.col;
+            ctx.fill();
+            ctx.fillStyle = pt.col;
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(pt.lbl, px, axisY + 18);
+          }
+        }
+
+        // 4. 凸透镜 / 水透镜绘制（厚度随焦距/水量动态变化！）
+        const lensH = Math.min(175, H * 0.42);
+        // f 越小越厚，f 越大越薄
+        const bulge = clamp(24 - (sim.f - 6.5) * 1.9, 8, 28);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(lensX, axisY - lensH / 2);
+        ctx.quadraticCurveTo(lensX + bulge, axisY, lensX, axisY + lensH / 2);
+        ctx.quadraticCurveTo(lensX - bulge, axisY, lensX, axisY - lensH / 2);
+        ctx.closePath();
+        const isWater = sim.tab === 'eye' || (sim.tab === 'quiz' && quizState.idx >= 5);
+        const lGrad = ctx.createLinearGradient(lensX - bulge, 0, lensX + bulge, 0);
+        lGrad.addColorStop(0, isWater ? 'rgba(56, 189, 248, 0.35)' : 'rgba(147, 197, 253, 0.28)');
+        lGrad.addColorStop(0.5, isWater ? 'rgba(186, 230, 253, 0.58)' : 'rgba(224, 242, 254, 0.45)');
+        lGrad.addColorStop(1, isWater ? 'rgba(56, 189, 248, 0.35)' : 'rgba(147, 197, 253, 0.28)');
+        ctx.fillStyle = lGrad;
+        ctx.fill();
+        ctx.strokeStyle = isWater ? '#38bdf8' : '#93c5fd';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // 透镜支架
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(lensX, axisY + lensH / 2);
+        ctx.lineTo(lensX, benchY);
+        ctx.stroke();
+
+        // 顶部标签（水透镜/晶状体 或 凸透镜）
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 12px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isWater ? `水透镜/晶状体 (f=${sim.f.toFixed(1)}cm)` : `凸透镜 (f=${sim.f.toFixed(1)}cm)`, lensX, axisY - lensH / 2 - 12);
+
+        // 若开启遮挡上半部分透镜
+        if (sim.blockTop) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.fillRect(lensX - bulge - 5, axisY - lensH / 2 - 4, bulge * 2 + 10, lensH / 2 + 4);
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(lensX - bulge - 5, axisY - lensH / 2 - 4, bulge * 2 + 10, lensH / 2 + 4);
+          ctx.fillStyle = '#fda4af';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.fillText('不透明挡板', lensX, axisY - lensH / 4);
+        }
+        ctx.restore();
+
+        // 5. 如果戴上了矫正眼镜（凹透镜或凸透镜，画在透镜左侧一点）
+        if (sim.glass !== 'none') {
+          const gx = lensX - 28;
+          const gh = lensH * 0.72;
+          ctx.save();
+          ctx.beginPath();
+          if (sim.glass === 'concave') {
+            ctx.moveTo(gx - 8, axisY - gh / 2);
+            ctx.lineTo(gx + 8, axisY - gh / 2);
+            ctx.quadraticCurveTo(gx + 2, axisY, gx + 8, axisY + gh / 2);
+            ctx.lineTo(gx - 8, axisY + gh / 2);
+            ctx.quadraticCurveTo(gx - 2, axisY, gx - 8, axisY - gh / 2);
+            ctx.fillStyle = 'rgba(192, 132, 252, 0.35)';
+            ctx.strokeStyle = '#c084fc';
+          } else {
+            ctx.moveTo(gx, axisY - gh / 2);
+            ctx.quadraticCurveTo(gx + 11, axisY, gx, axisY + gh / 2);
+            ctx.quadraticCurveTo(gx - 11, axisY, gx, axisY - gh / 2);
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.strokeStyle = '#fbbf24';
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = sim.glass === 'concave' ? '#e9d5ff' : '#fef08a';
+          ctx.font = 'bold 11px Inter, "PingFang SC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(sim.glass === 'concave' ? '近视镜(凹)' : '远视镜(凸)', gx - 4, axisY - gh / 2 - 8);
+          ctx.restore();
+        }
+
+        // 6. 绘制光屏（眼睛模式下标注“光屏 / 视网膜”）
+        ctx.save();
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(scrX - 4, axisY - 82, 8, 164);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(scrX, axisY + 82);
+        ctx.lineTo(scrX, benchY);
+        ctx.stroke();
+        // 底部滑块底座（提示可拖动）
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(scrX - 12, benchY - 6, 24, 8);
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 11px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isWater ? '光屏(视网膜)' : '光屏(可拖动)', scrX, axisY - 90);
+        ctx.restore();
+
+        // 7. 绘制蜡烛物体（可拖动）
+        ctx.save();
+        // 底座
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(objX - 11, benchY - 6, 22, 8);
+        // 蜡烛杆
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(objX - 4, axisY - objH + 16, 8, Math.max(10, benchY - (axisY - objH + 16) - 6));
+        // 烛焰（红橙亮焰）
+        ctx.beginPath();
+        ctx.moveTo(objX, axisY - objH);
+        ctx.quadraticCurveTo(objX + 8, axisY - objH + 10, objX, axisY - objH + 18);
+        ctx.quadraticCurveTo(objX - 8, axisY - objH + 10, objX, axisY - objH);
+        ctx.fillStyle = '#fb923c';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(objX, axisY - objH + 11, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fill();
+        ctx.fillStyle = '#fda4af';
+        ctx.font = 'bold 11px Inter, "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('蜡烛(可拖动)', objX, axisY - objH - 10);
+        ctx.restore();
+
+        // 8. 绘制三条特殊光线与清晰像
+        const tipX = objX;
+        const tipY = axisY - objH;
+        const fRightX = cmToX(50 + sol.fEff);
+
+        if (sim.showRays) {
+          ctx.save();
+          ctx.lineWidth = 1.8;
+          const imgX = sol.type === 'none' ? W + 200 : cmToX(50 + sol.v);
+          const imgTipY = sol.type === 'none' ? axisY : (sol.type === 'real' ? axisY + objH * sol.m : axisY - objH * sol.m);
+
+          // 光线 1：平行于主光轴 -> 过右侧焦点（如果上半被遮挡则变虚/停止在挡板）
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(lensX, tipY);
+          ctx.stroke();
+
+          if (!sim.blockTop) {
+            ctx.beginPath();
+            ctx.moveTo(lensX, tipY);
+            if (sol.type === 'real') {
+              ctx.lineTo(imgX, imgTipY);
+            } else {
+              // 过焦点向右延伸
+              const dx = fRightX - lensX;
+              const dy = axisY - tipY;
+              ctx.lineTo(lensX + dx * 4, tipY + dy * 4);
+            }
+            ctx.stroke();
+
+            // 虚像反向延长线
+            if (sol.type === 'virtual') {
+              ctx.setLineDash([4, 4]);
+              ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+              ctx.beginPath();
+              ctx.moveTo(lensX, tipY);
+              ctx.lineTo(imgX, imgTipY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+
+          // 光线 2：过光心方向不变（永远可以通过光心）
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          if (sol.type === 'real') {
+            ctx.lineTo(imgX, imgTipY);
+          } else {
+            const dx = lensX - tipX;
+            const dy = axisY - tipY;
+            ctx.lineTo(lensX + dx * 3, axisY + dy * 3);
+          }
+          ctx.stroke();
+          if (sol.type === 'virtual') {
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY);
+            ctx.lineTo(imgX, imgTipY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // 光线 3：射向透镜下半部分并会聚到像点（直观展示遮挡上半部分时为何仍成完整像！）
+          if (sol.type === 'real') {
+            const lowY = axisY + Math.min(48, lensH * 0.28);
+            ctx.strokeStyle = 'rgba(244, 114, 182, 0.8)';
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY);
+            ctx.lineTo(lensX, lowY);
+            ctx.lineTo(imgX, imgTipY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 9. 绘制所成的像（实像或虚像）
+        if (sol.type !== 'none') {
+          const imgX = cmToX(50 + sol.v);
+          const imgH = clamp(objH * sol.m, 10, 155);
+          const isReal = sol.type === 'real';
+
+          if (imgX > 12 && imgX < W - 12) {
+            ctx.save();
+            ctx.globalAlpha = sim.blockTop ? 0.48 : 1.0; // 遮挡半片透镜时像完整但变暗！
+            if (!isReal) ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = isReal ? '#34d399' : '#a78bfa';
+            ctx.fillStyle = isReal ? '#34d399' : '#a78bfa';
+            ctx.lineWidth = 4;
+
+            const endY = isReal ? axisY + imgH : axisY - imgH;
+            ctx.beginPath();
+            ctx.moveTo(imgX, axisY);
+            ctx.lineTo(imgX, endY);
+            ctx.stroke();
+
+            // 箭头表示正立/倒立
+            ctx.setLineDash([]);
+            const dir = isReal ? 1 : -1;
+            ctx.beginPath();
+            ctx.moveTo(imgX, endY + dir * 2);
+            ctx.lineTo(imgX - 7, endY - dir * 11);
+            ctx.lineTo(imgX + 7, endY - dir * 11);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.font = 'bold 11px Inter, "PingFang SC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(isReal ? (sim.blockTop ? '完整像(变暗)' : '清晰实像') : '正立虚像', imgX, endY + dir * 16);
+            ctx.restore();
+
+            // 如果光屏没对准清晰实像，在光屏处画出模糊光斑并给出方向提示！
+            if (isReal && Math.abs(sol.v - sim.screenD) > 1.2) {
+              const blurR = clamp(Math.abs(sol.v - sim.screenD) * 1.4, 6, 36);
+              ctx.save();
+              ctx.fillStyle = 'rgba(52, 211, 153, 0.25)';
+              ctx.beginPath();
+              ctx.ellipse(scrX, axisY + imgH * 0.45, 5, blurR, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fde047';
+              ctx.font = 'bold 11px Inter, "PingFang SC", sans-serif';
+              ctx.textAlign = 'center';
+              const hintStr = sol.v < sim.screenD ? '像在光屏前面（更近）' : '像在光屏后面（更远）';
+              ctx.fillText(hintStr, (imgX + scrX) / 2, axisY - 18);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // ========================
+      // 刷新仪表盘与文字状态
+      // ========================
+      function updateHUD() {
+        const sol = solveOptics();
+        document.getElementById('hud-uf').textContent = `u=${sim.u.toFixed(1)}cm · f=${sim.f.toFixed(1)}cm`;
+
+        let zone = '', nature = '', app = '', ruleNum = 0;
+        if (Math.abs(sim.u - sol.fEff) < 0.35) {
+          zone = '区间：u = f（焦点）'; nature = '不成像（平行光）'; app = '应用：测焦距/探照灯'; ruleNum = 4;
+        } else if (sim.u > 2 * sol.fEff + 0.35) {
+          zone = '区间：u > 2f'; nature = '倒立 缩小 实像'; app = '应用：照相机'; ruleNum = 1;
+        } else if (Math.abs(sim.u - 2 * sol.fEff) <= 0.35) {
+          zone = '区间：u = 2f'; nature = '倒立 等大 实像'; app = '应用：测焦距'; ruleNum = 2;
+        } else if (sim.u > sol.fEff) {
+          zone = '区间：f < u < 2f'; nature = '倒立 放大 实像'; app = '应用：投影仪'; ruleNum = 3;
+        } else {
+          zone = '区间：u < f'; nature = '正立 放大 虚像'; app = '应用：放大镜'; ruleNum = 5;
+        }
+
+        document.getElementById('hud-zone').textContent = zone;
+        document.getElementById('hud-nature').textContent = nature;
+        document.getElementById('hud-app').textContent = app;
+
+        if (sol.type === 'none') {
+          document.getElementById('hud-v').textContent = '∞（无交点）';
+          document.getElementById('hud-mag').textContent = '折射光线互相平行';
+          document.getElementById('hud-screen').textContent = '光屏成圆形光斑';
+          document.getElementById('hud-screen').className = 'mt-1 text-base font-bold text-amber-600';
+          document.getElementById('hud-screen-tip').textContent = '焦点处不成像';
+        } else if (sol.type === 'virtual') {
+          document.getElementById('hud-v').textContent = `同侧 ${Math.abs(sol.v).toFixed(1)} cm`;
+          document.getElementById('hud-mag').textContent = `放大 ${sol.m.toFixed(2)} 倍`;
+          document.getElementById('hud-screen').textContent = '光屏承接不到';
+          document.getElementById('hud-screen').className = 'mt-1 text-base font-bold text-purple-600';
+          document.getElementById('hud-screen-tip').textContent = '虚像需透过透镜观看';
+        } else {
+          document.getElementById('hud-v').textContent = `${sol.v.toFixed(1)} cm`;
+          document.getElementById('hud-mag').textContent = `缩放倍数：${sol.m.toFixed(2)} 倍`;
+          const diff = sol.v - sim.screenD;
+          if (Math.abs(diff) <= 1.2) {
+            document.getElementById('hud-screen').textContent = '清晰成像！';
+            document.getElementById('hud-screen').className = 'mt-1 text-base font-bold text-emerald-600';
+            document.getElementById('hud-screen-tip').textContent = sim.blockTop ? '完整但亮度变暗' : '光屏正对清晰像点';
+          } else if (diff < 0) {
+            document.getElementById('hud-screen').textContent = '模糊（像在屏前）';
+            document.getElementById('hud-screen').className = 'mt-1 text-base font-bold text-rose-600';
+            document.getElementById('hud-screen-tip').textContent = '光屏需向左移，或戴凹透镜';
+          } else {
+            document.getElementById('hud-screen').textContent = '模糊（像在屏后）';
+            document.getElementById('hud-screen').className = 'mt-1 text-base font-bold text-amber-600';
+            document.getElementById('hud-screen-tip').textContent = '光屏需向右移，或戴凸透镜';
+          }
+        }
+
+        // 同步模块 1 滑块与高亮规律卡
+        document.getElementById('slider-u').value = sim.u;
+        document.getElementById('basic-u-text').textContent = `u = ${sim.u.toFixed(1)} cm`;
+        document.getElementById('slider-scr').value = sim.screenD;
+        document.getElementById('basic-scr-text').textContent = `屏距 = ${sim.screenD.toFixed(1)} cm`;
+        document.getElementById('slider-f').value = sim.f;
+        document.getElementById('basic-f-text').textContent = `f = ${sim.f.toFixed(1)} cm`;
+        document.querySelectorAll('.rule-card').forEach(c => c.classList.toggle('active', parseInt(c.dataset.rule, 10) === ruleNum));
+
+        // 同步遮挡按钮文案
+        document.getElementById('btn-toggle-block').textContent = sim.blockTop ? '遮挡上半透镜：开' : '遮挡上半透镜：关';
+        document.getElementById('btn-toggle-block').classList.toggle('bg-rose-600', sim.blockTop);
+
+        // 同步模块 2 水透镜状态卡
+        updateEyePanel(sol);
+      }
+
+      function updateEyePanel(sol) {
+        const w = sim.waterLevel;
+        document.getElementById('slider-water').value = w;
+        const box = document.getElementById('eye-chain-box');
+        const title = document.getElementById('eye-chain-title');
+
+        if (w > 0.4) {
+          document.getElementById('eye-water-text').textContent = `注水 +${w.toFixed(1)}（焦距变短 f=${sim.f.toFixed(1)}cm）`;
+          box.className = 'p-3 rounded-xl border-2 border-rose-200 bg-rose-50/80 text-xs space-y-1.5';
+          title.className = 'font-bold text-sm text-rose-800';
+          title.textContent = '近视眼模型：注水变厚 → 像落在光屏（视网膜）前面！';
+          document.getElementById('chain-water').textContent = '水透镜注水';
+          document.getElementById('chain-thick').textContent = '凸透镜变厚';
+          document.getElementById('chain-f').textContent = '焦距变短（折光强）';
+          document.getElementById('chain-muscle').textContent = '睫状肌收缩';
+          document.getElementById('chain-vision').textContent = '近视眼';
+          document.getElementById('chain-pos').textContent = sim.glass === 'concave' ? '已用凹透镜推回视网膜！' : '落在视网膜前面（更近）';
+        } else if (w < -0.4) {
+          document.getElementById('eye-water-text').textContent = `抽水 ${w.toFixed(1)}（焦距变长 f=${sim.f.toFixed(1)}cm）`;
+          box.className = 'p-3 rounded-xl border-2 border-amber-200 bg-amber-50/80 text-xs space-y-1.5';
+          title.className = 'font-bold text-sm text-amber-900';
+          title.textContent = '远视眼模型：抽水变薄 → 像落在光屏（视网膜）后面！';
+          document.getElementById('chain-water').textContent = '水透镜抽水';
+          document.getElementById('chain-thick').textContent = '凸透镜变薄';
+          document.getElementById('chain-f').textContent = '焦距变长（折光弱）';
+          document.getElementById('chain-muscle').textContent = '睫状肌舒张';
+          document.getElementById('chain-vision').textContent = '远视眼（老花眼）';
+          document.getElementById('chain-pos').textContent = sim.glass === 'convex' ? '已用凸透镜拉回视网膜！' : '落在视网膜后面（更远）';
+        } else {
+          document.getElementById('eye-water-text').textContent = `正常状态 (f=${sim.f.toFixed(1)}cm)`;
+          box.className = 'p-3 rounded-xl border-2 border-emerald-200 bg-emerald-50/70 text-xs space-y-1.5';
+          title.className = 'font-bold text-sm text-emerald-800';
+          title.textContent = '正常眼睛：像刚好落在视网膜（光屏）上';
+          document.getElementById('chain-water').textContent = '水量适中';
+          document.getElementById('chain-thick').textContent = '正常厚度';
+          document.getElementById('chain-f').textContent = '焦距正常 (10cm)';
+          document.getElementById('chain-muscle').textContent = '正常调节';
+          document.getElementById('chain-vision').textContent = '正常眼';
+          document.getElementById('chain-pos').textContent = '恰好落在光屏上';
+        }
+
+        document.querySelectorAll('.glass-btn').forEach(b => {
+          const active = b.dataset.glass === sim.glass;
+          b.className = active
+            ? 'glass-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-600'
+            : 'glass-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300';
+        });
+
+        const tip = document.getElementById('eye-glass-tip');
+        if (sim.glass === 'concave') {
+          tip.textContent = '已戴上凹透镜（近视镜）：凹透镜发散光线，延迟会聚，把原本落在视网膜前面的像往后推，恢复清晰！';
+        } else if (sim.glass === 'convex') {
+          tip.textContent = '已戴上凸透镜（远视镜）：凸透镜会聚光线，提前会聚，把原本落在视网膜后面的像往前拉，恢复清晰！';
+        } else {
+          tip.textContent = '点击“注水”模拟近视眼、点击“抽水”模拟远视眼，再尝试戴上对应的矫正眼镜观察光线变化！';
+        }
+      }
+
+      function render() {
+        updateHUD();
+        drawOptics();
+      }
+
+      // ========================
+      // 10道题渲染与互动逻辑
+      // ========================
+      function loadQuizQuestion(index) {
+        quizState.idx = clamp(index, 0, quizData.length - 1);
+        const q = quizData[quizState.idx];
+
+        // 加载本题对应的光具座初始状态
+        Object.assign(sim, q.init);
+        render();
+
+        document.getElementById('quiz-progress').textContent = `第 ${quizState.idx + 1} / ${quizData.length} 题`;
+        document.getElementById('quiz-tag').textContent = q.tag;
+        document.getElementById('quiz-question').textContent = q.q;
+        document.getElementById('btn-quiz-demo').textContent = q.demoText;
+
+        // 更新得分与题号导航
+        const correctCount = quizState.answers.reduce((acc, a, i) => acc + (a === quizData[i].ans ? 1 : 0), 0);
+        document.getElementById('quiz-score').textContent = `得分：${correctCount} / ${quizData.length}`;
+
+        const navGrid = document.getElementById('quiz-nav-grid');
+        navGrid.innerHTML = '';
+        quizData.forEach((item, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = `${i + 1}`;
+          const chosen = quizState.answers[i];
+          let cls = 'py-1 rounded text-[11px] font-bold border ';
+          if (i === quizState.idx) cls += 'bg-blue-600 text-white border-blue-600';
+          else if (chosen === null) cls += 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+          else if (chosen === item.ans) cls += 'bg-emerald-100 text-emerald-700 border-emerald-300';
+          else cls += 'bg-rose-100 text-rose-700 border-rose-300';
+          btn.className = cls;
+          btn.addEventListener('click', () => loadQuizQuestion(i));
+          navGrid.appendChild(btn);
+        });
+
+        // 渲染选项
+        const optWrap = document.getElementById('quiz-options');
+        optWrap.innerHTML = '';
+        const chosen = quizState.answers[quizState.idx];
+        q.options.forEach((txt, oi) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = txt;
+          let cls = 'opt-btn w-full text-left px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-medium ';
+          if (chosen === null) {
+            cls += 'bg-white border-slate-200 hover:border-blue-400 hover:bg-blue-50/50 text-slate-800';
+          } else if (oi === q.ans) {
+            cls += 'bg-emerald-50 border-emerald-500 text-emerald-800 font-bold';
+          } else if (oi === chosen && chosen !== q.ans) {
+            cls += 'bg-rose-50 border-rose-400 text-rose-700';
+          } else {
+            cls += 'bg-slate-50 border-slate-200 text-slate-400';
+          }
+          btn.className = cls;
+          btn.addEventListener('click', () => {
+            quizState.answers[quizState.idx] = oi;
+            q.demo();
+            loadQuizQuestion(quizState.idx);
+          });
+          optWrap.appendChild(btn);
+        });
+
+        // 反馈面板
+        const fb = document.getElementById('quiz-feedback');
+        if (chosen !== null) {
+          fb.classList.remove('hidden');
+          const ok = chosen === q.ans;
+          fb.className = ok
+            ? 'p-3 rounded-xl border border-emerald-200 bg-emerald-50/80 text-xs leading-relaxed'
+            : 'p-3 rounded-xl border border-rose-200 bg-rose-50/80 text-xs leading-relaxed';
+          document.getElementById('quiz-fb-title').textContent = ok ? '回答正确！' : '再想一想（已帮你演示正确现象）';
+          document.getElementById('quiz-fb-title').className = ok ? 'font-bold text-sm text-emerald-700' : 'font-bold text-sm text-rose-700';
+          document.getElementById('quiz-fb-text').textContent = q.explain;
+        } else {
+          fb.classList.add('hidden');
+        }
+      }
+
+      // ========================
+      // 标签页切换与事件绑定
+      // ========================
+      function switchTab(t) {
+        sim.tab = t;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+        document.getElementById('panel-basic').classList.toggle('hidden', t !== 'basic');
+        document.getElementById('panel-eye').classList.toggle('hidden', t !== 'eye');
+        document.getElementById('panel-quiz').classList.toggle('hidden', t !== 'quiz');
+
+        if (t === 'basic') {
+          sim.waterLevel = 0; sim.glass = 'none'; sim.blockTop = false; sim.f = 10; sim.u = 30; sim.screenD = 15;
+          document.getElementById('canvas-hint').textContent = '可直接用鼠标/手指拖动光具座上的蜡烛与光屏！';
+          render();
+        } else if (t === 'eye') {
+          sim.waterLevel = 0; sim.glass = 'none'; sim.blockTop = false; sim.f = 10; sim.u = 28; sim.screenD = 15.6;
+          document.getElementById('canvas-hint').textContent = '点击“注水”变厚看近视、“抽水”变薄看远视，再试戴眼镜矫正！';
+          render();
+        } else if (t === 'quiz') {
+          document.getElementById('canvas-hint').textContent = '每道题均可点击“动手演示”或直接拖动左侧蜡烛/光屏验证答案！';
+          loadQuizQuestion(quizState.idx);
+        }
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      // 模块 1 控件
+      document.getElementById('slider-u').addEventListener('input', e => { sim.u = parseFloat(e.target.value); render(); });
+      document.getElementById('slider-scr').addEventListener('input', e => { sim.screenD = parseFloat(e.target.value); render(); });
+      document.getElementById('slider-f').addEventListener('input', e => { sim.f = parseFloat(e.target.value); render(); });
+      document.querySelectorAll('.rule-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const r = parseInt(card.dataset.rule, 10);
+          sim.f = 10; sim.glass = 'none'; sim.waterLevel = 0;
+          if (r === 1) { sim.u = 30; sim.screenD = 15; }
+          else if (r === 2) { sim.u = 20; sim.screenD = 20; }
+          else if (r === 3) { sim.u = 15; sim.screenD = 30; }
+          else if (r === 4) { sim.u = 10; sim.screenD = 25; }
+          else if (r === 5) { sim.u = 6.5; sim.screenD = 25; }
+          render();
+        });
+      });
+
+      // 模块 2 控件：水透镜与眼睛
+      function setWater(val) {
+        sim.waterLevel = val;
+        sim.f = clamp(10 - val * 0.85, 6.6, 13.6);
+        render();
+      }
+      document.getElementById('btn-water-in').addEventListener('click', () => setWater(3.5));
+      document.getElementById('btn-water-normal').addEventListener('click', () => { sim.glass = 'none'; setWater(0); });
+      document.getElementById('btn-water-out').addEventListener('click', () => setWater(-3.5));
+      document.getElementById('slider-water').addEventListener('input', e => setWater(parseFloat(e.target.value)));
+      document.querySelectorAll('.glass-btn').forEach(b => {
+        b.addEventListener('click', () => { sim.glass = b.dataset.glass; render(); });
+      });
+
+      // 模块 3 控件：10道题
+      document.getElementById('btn-quiz-demo').addEventListener('click', () => {
+        quizData[quizState.idx].demo();
+        render();
+      });
+      document.getElementById('btn-quiz-reset-demo').addEventListener('click', () => {
+        Object.assign(sim, quizData[quizState.idx].init);
+        render();
+      });
+      document.getElementById('btn-quiz-prev').addEventListener('click', () => loadQuizQuestion(quizState.idx - 1));
+      document.getElementById('btn-quiz-next').addEventListener('click', () => loadQuizQuestion(quizState.idx + 1));
+
+      // 画布底部工具按钮
+      document.getElementById('btn-auto-screen').addEventListener('click', () => {
+        const sol = solveOptics();
+        if (sol.type === 'real') {
+          sim.screenD = clamp(sol.v, 6, 45);
+          render();
+        }
+      });
+      document.getElementById('btn-toggle-block').addEventListener('click', () => {
+        sim.blockTop = !sim.blockTop;
+        render();
+      });
+      document.getElementById('btn-reset-bench').addEventListener('click', () => switchTab(sim.tab));
+      document.getElementById('chk-rays').addEventListener('change', e => { sim.showRays = e.target.checked; render(); });
+      document.getElementById('chk-labels').addEventListener('change', e => { sim.showLabels = e.target.checked; render(); });
+
+      // 画布直接拖拽蜡烛与光屏
+      function getPtrX(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        return cx - rect.left;
+      }
+      canvas.addEventListener('pointerdown', e => {
+        const x = getPtrX(e);
+        const objX = cmToX(50 - sim.u);
+        const scrX = cmToX(50 + sim.screenD);
+        if (Math.abs(x - objX) < 30) sim.dragging = 'candle';
+        else if (Math.abs(x - scrX) < 30) sim.dragging = 'screen';
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!sim.dragging) return;
+        const cm = xToCm(getPtrX(e));
+        if (sim.dragging === 'candle') {
+          sim.u = clamp(50 - cm, 4, 44);
+        } else if (sim.dragging === 'screen') {
+          sim.screenD = clamp(cm - 50, 6, 45);
+        }
+        render();
+      });
+      window.addEventListener('pointerup', () => { sim.dragging = null; });
+
+      // 自适应高清 DPR 缩放
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sim.width = Math.max(320, Math.floor(rect.width));
+        sim.height = Math.max(320, Math.floor(rect.height));
+        canvas.width = sim.width * dpr;
+        canvas.height = sim.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        render();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        switchTab('basic');
+      });
+    })();
+  </script>
+</body>
+</html>
