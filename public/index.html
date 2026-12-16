@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>初中光学期末总复习 · 互动实验室 | 沪上物理贾老师</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .dot-bg {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .lab-frame {
+      width: 100%;
+      height: calc(100vh - 116px);
+      min-height: 620px;
+      border: 0;
+      background: #ffffff;
+    }
+    .lab-frame-full {
+      width: 100%;
+      height: calc(100vh - 56px);
+      min-height: 620px;
+      border: 0;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Global Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all max-w-[92vw]"></div>
+
+  <!-- ==================== VIEW 1: STUDENT LOGIN GATE ==================== -->
+  <div id="viewLogin" class="min-h-screen flex flex-col items-center justify-center p-4 dot-bg">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden">
+      <!-- Header Banner -->
+      <div class="relative bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-900 px-6 pt-7 pb-6 text-white">
+        <div class="flex items-center gap-4">
+          <img id="loginAvatar" alt="沪上物理贾老师" class="w-16 h-16 rounded-2xl bg-white p-0.5 shadow-md object-contain shrink-0" />
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-blue-100 text-xs font-medium mb-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              沪上物理贾老师 · 专属课堂
+            </div>
+            <h1 class="text-xl font-bold tracking-tight leading-snug">初中光学期末总复习</h1>
+            <p class="text-xs text-blue-200 mt-0.5">7 大互动实验与易错题闯关一站式平台</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <div class="p-6 space-y-4">
+        <div id="modeBadge" class="hidden rounded-xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 bg-amber-50 text-amber-800 border border-amber-200">
+          <span>当前为本地演示模式（部署上线后自动启用云端跨设备锁定）</span>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="codeInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              专属学习密码 <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="codeInput"
+              type="text"
+              autocomplete="off"
+              placeholder="例如：JIA-OPT-1001"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base font-mono tracking-wider uppercase focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 bg-slate-50 focus:bg-white transition"
+            />
+            <p class="text-xs text-slate-500 mt-1.5">每个密码仅限一人单设备使用，首次登录将自动绑定当前设备。</p>
+          </div>
+
+          <div>
+            <label for="studentNameInput" class="block text-sm font-medium text-slate-700 mb-1.5">
+              你的姓名（选填，方便老师查看进度）
+            </label>
+            <input
+              id="studentNameInput"
+              type="text"
+              maxlength="24"
+              placeholder="例如：初二3班 张明"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 bg-slate-50 focus:bg-white transition"
+            />
+          </div>
+
+          <div id="loginError" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 leading-relaxed"></div>
+
+          <button
+            id="loginSubmitBtn"
+            type="submit"
+            class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <span>验证密码并进入实验室</span>
+          </button>
+        </form>
+
+        <!-- Demo Mode Quick Test Helper (Auto-hidden in Cloud Mode) -->
+        <div id="demoHelper" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500">快速体验测试密码：</span>
+            <button id="simulateNewDeviceBtn" type="button" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium underline underline-offset-2">
+              模拟换一台新设备
+            </button>
+          </div>
+          <div id="demoCodeChips" class="flex flex-wrap gap-1.5"></div>
+          <p id="deviceIdHint" class="text-[11px] text-slate-400 font-mono"></p>
+        </div>
+
+        <!-- Footer Bar -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>包含 7 套光学互动实验</span>
+          <button id="openAdminFromLoginBtn" type="button" class="text-slate-600 hover:text-blue-700 font-medium flex items-center gap-1">
+            <span>教师管理后台</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 2: UNIFIED PORTAL & LAB WORKSPACE ==================== -->
+  <div id="viewPortal" class="hidden min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header id="portalHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left group">
+          <img id="navAvatar" alt="沪上物理贾老师" class="w-9 h-9 rounded-xl border border-slate-200 bg-white object-contain shrink-0" />
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate group-hover:text-blue-700 transition">沪上物理贾老师</div>
+            <div class="text-[11px] text-slate-500 truncate">初中光学期末总复习 · 7合1实验室</div>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="masteryPill" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+            已掌握 0 / 7
+          </span>
+          <span id="activeUserBadge" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-mono"></span>
+          <button id="hubReturnBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            全部模块
+          </button>
+          <button id="logoutBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium transition">
+            退出
+          </button>
+        </div>
+      </div>
+
+      <!-- Lab Quick Switcher Bar (Visible when inside a lab) -->
+      <div id="labSubBar" class="hidden border-t border-slate-100 bg-slate-50/90">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2">
+          <div id="labQuickPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1"></div>
+          <div class="flex items-center gap-1.5 shrink-0 pl-2 border-l border-slate-200">
+            <button id="toggleMasteredBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition whitespace-nowrap"></button>
+            <button id="toggleFocusBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition whitespace-nowrap">
+              专注全屏
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Subview A: Course Hub -->
+    <main id="hubContent" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <!-- Progress Summary Banner -->
+      <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="text-xs font-medium text-blue-200">一站式光学互动复习中心</div>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">选择下方专题开始实验与闯关</h2>
+            <p class="text-xs sm:text-sm text-blue-100/90">建议按 01 → 07 循序渐进复习，每个专题均内置可交互物理实验与针对性错题重练。</p>
+          </div>
+          <div class="sm:w-64 shrink-0 bg-white/10 rounded-xl p-3.5 border border-white/15">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-blue-100">复习掌握进度</span>
+              <span id="hubProgressText" class="font-bold text-amber-300">0 / 7</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/20 overflow-hidden">
+              <div id="hubProgressBar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <button id="continueLastBtn" type="button" class="mt-3 w-full py-1.5 rounded-lg bg-white text-slate-900 hover:bg-blue-50 text-xs font-bold transition">
+              开始第 01 讲：光现象辨析
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 Lab Cards Grid -->
+      <section>
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-base font-bold text-slate-800">光学期末练习全套目录（共 7 讲）</h3>
+          <span class="text-xs text-slate-500">点击卡片即可进入互动实验室</span>
+        </div>
+        <div id="labCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+
+    <!-- Subview B: Active Lab Workspace -->
+    <section id="labWorkspace" class="hidden flex-1 flex flex-col bg-white">
+      <div id="focusExitBar" class="hidden h-14 px-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2 text-sm font-semibold truncate">
+          <span id="focusLabTitle" class="truncate"></span>
+        </div>
+        <button id="exitFocusBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+          退出专注全屏
+        </button>
+      </div>
+      <iframe id="labIframe" title="光学互动实验室" class="lab-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"></iframe>
+    </section>
+  </div>
+
+  <!-- ==================== VIEW 3: TEACHER ADMIN PANEL ==================== -->
+  <div id="viewAdmin" class="hidden min-h-screen bg-slate-50 flex flex-col">
+    <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <img id="adminAvatar" alt="沪上物理贾老师" class="w-8 h-8 rounded-lg bg-white p-0.5 object-contain" />
+          <div>
+            <div class="text-sm font-bold leading-tight">教师密码管理后台</div>
+            <div id="adminModeLabel" class="text-[11px] text-slate-400">一码一人 · 单设备防分享控制中心</div>
+          </div>
+        </div>
+        <button id="closeAdminBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          返回登录页
+        </button>
+      </div>
+    </header>
+
+    <!-- Admin Login Gate -->
+    <div id="adminAuthBox" class="flex-1 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-2xl shadow-lg border border-slate-200 p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">验证教师身份</h2>
+          <p class="text-xs text-slate-500 mt-1">请输入教师管理密码，管理学生单人专属密码。</p>
+        </div>
+        <form id="adminLoginForm" class="space-y-3.5">
+          <input
+            id="adminPwdInput"
+            type="password"
+            placeholder="请输入教师管理密码"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+          />
+          <div id="adminLoginError" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            进入管理后台
+          </button>
+        </form>
+        <p id="adminDemoPwdHint" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          演示模式默认教师密码：<span class="font-mono font-bold">jia2026</span>（部署上线时可在环境变量 <code class="font-mono">ADMIN_PASSWORD</code> 中修改）
+        </p>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <main id="adminDashboard" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs text-slate-500">密码总数</div>
+          <div id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs text-emerald-600 font-medium">未使用（待发放）</div>
+          <div id="statUnused" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs text-blue-600 font-medium">已绑定（单人使用中）</div>
+          <div id="statBound" class="text-2xl font-bold text-blue-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4">
+          <div class="text-xs text-rose-600 font-medium">已停用</div>
+          <div id="statRevoked" class="text-2xl font-bold text-rose-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Generator Card -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">批量生成单人专属密码</h3>
+            <p class="text-xs text-slate-500 mt-0.5">每个生成的密码仅限一名学生绑定使用，可按行粘贴学生名单自动配对备注。</p>
+          </div>
+          <button id="exportCodesBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition self-start sm:self-auto">
+            导出可用密码清单 (.txt)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">生成数量</label>
+            <select id="genCount" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="1">1 个</option>
+              <option value="5" selected>5 个</option>
+              <option value="10">10 个</option>
+              <option value="20">20 个</option>
+              <option value="50">50 个</option>
+            </select>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">密码前缀</label>
+            <input id="genPrefix" type="text" value="JIA-OPT" maxlength="12" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase" />
+          </div>
+          <div class="md:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">学生备注（选填，每行一个姓名可自动一一对应）</label>
+            <textarea id="genNotes" rows="1" placeholder="例如：&#10;张三&#10;李四" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+          <div class="md:col-span-2 flex items-end">
+            <button id="generateBtn" type="button" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+              立即生成
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Codes List -->
+      <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 flex-wrap" id="filterTabs">
+            <button data-filter="all" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">全部</button>
+            <button data-filter="unused" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">未使用</button>
+            <button data-filter="bound" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">已绑定</button>
+            <button data-filter="revoked" class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">已停用</button>
+          </div>
+          <input id="adminSearch" type="text" placeholder="搜索密码或学生姓名..." class="px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs sm:w-60 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">专属密码</th>
+                <th class="py-3 px-4 font-semibold">学生 / 备注</th>
+                <th class="py-3 px-4 font-semibold">状态</th>
+                <th class="py-3 px-4 font-semibold">绑定信息</th>
+                <th class="py-3 px-4 font-semibold text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="codesTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Build-time Injected Data -->
+  <script>
+    const PORTAL_CONFIG = {"avatarSrc": "./assets/avatar.png", "embeddedLabs": null, "forceDemo": false};
+  </script>
+
+  <script>
+    (function () {
+      const LABS = [
+        {
+          id: '01-phenomena',
+          num: '01',
+          title: '光现象辨别与出题套路',
+          shortTitle: '01 光现象辨析',
+          tag: '基础入门',
+          tagStyle: 'bg-sky-50 text-sky-700 border-sky-200',
+          desc: '直线传播、光的反射、光的折射高频生活现象辨析，拆解中考常见易错陷阱。',
+          path: './labs/01-phenomena.html',
+        },
+        {
+          id: '02-reflection-basic',
+          num: '02',
+          title: '光的反射基础问题与套路',
+          shortTitle: '02 反射基础',
+          tag: '基础巩固',
+          tagStyle: 'bg-blue-50 text-blue-700 border-blue-200',
+          desc: '交互式反射定律实验台，入射角/反射角规律推导与典型基础题训练。',
+          path: './labs/02-reflection-basic.html',
+        },
+        {
+          id: '03-reflection-dynamic',
+          num: '03',
+          title: '光的反射难点动态问题',
+          shortTitle: '03 反射动态难点',
+          tag: '难点突破',
+          tagStyle: 'bg-amber-50 text-amber-700 border-amber-200',
+          desc: '旋转平面镜、动态打目标光斑模拟、生活问答及 20 题自适应错题闯关。',
+          path: './labs/03-reflection-dynamic.html',
+        },
+        {
+          id: '04-plane-mirror',
+          num: '04',
+          title: '平面镜成像问题与套路',
+          shortTitle: '04 平面镜成像',
+          tag: '核心规律',
+          tagStyle: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          desc: '像与物对称关系动态演示、玻璃板替代平面镜原理解析与易错题精练。',
+          path: './labs/04-plane-mirror.html',
+        },
+        {
+          id: '05-refraction-basic',
+          num: '05',
+          title: '光的折射基础问题与套路',
+          shortTitle: '05 光的折射',
+          tag: '基础巩固',
+          tagStyle: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+          desc: '空气/水/玻璃介质光路偏折实时演示，池底变浅与视深规律专项突破。',
+          path: './labs/05-refraction-basic.html',
+        },
+        {
+          id: '06-ray-diagrams',
+          num: '06',
+          title: '光的画图与作图套路',
+          shortTitle: '06 光路作图',
+          tag: '作图专项',
+          tagStyle: 'bg-violet-50 text-violet-700 border-violet-200',
+          desc: '动态步进光路作图实验室，一步步演练反射、平面镜、折射与透镜作图规范。',
+          path: './labs/06-ray-diagrams.html',
+        },
+        {
+          id: '07-convex-lens',
+          num: '07',
+          title: '凸透镜成像规律与动态难题',
+          shortTitle: '07 凸透镜难题',
+          tag: '压轴突破',
+          tagStyle: 'bg-rose-50 text-rose-700 border-rose-200',
+          desc: '可移动光具座 5 条基本规律、水透镜与近/远视眼动态模拟及 10 题闯关。',
+          path: './labs/07-convex-lens.html',
+        },
+      ];
+
+      // Safe localStorage wrapper (works in sandboxed iframes / private mode)
+      const memStore = {};
+      const store = {
+        get(key) {
+          try { return window.localStorage.getItem(key); } catch { return memStore[key] ?? null; }
+        },
+        set(key, val) {
+          memStore[key] = val;
+          try { window.localStorage.setItem(key, val); } catch {}
+        },
+        remove(key) {
+          delete memStore[key];
+          try { window.localStorage.removeItem(key); } catch {}
+        },
+      };
+
+      const KEYS = {
+        DEVICE_ID: 'jia_optics_device_id_v1',
+        SESSION: 'jia_optics_session_v1',
+        PROGRESS: 'jia_optics_progress_v1',
+        DEMO_CODES: 'jia_optics_demo_codes_v1',
+        ADMIN_TOKEN: 'jia_optics_admin_token_v1',
+      };
+
+      let appMode = 'demo'; // 'cloud' or 'demo'
+      let session = null;
+      let progress = { visited: {}, mastered: {}, lastLabId: null };
+      let activeLabId = null;
+      let isFocusMode = false;
+      let adminToken = '';
+      let adminCodes = [];
+      let adminFilter = 'all';
+      let pendingDeleteCode = null;
+
+      // Avatar setup
+      const avatarSrc = (PORTAL_CONFIG && PORTAL_CONFIG.avatarSrc) || './assets/avatar.png';
+      ['loginAvatar', 'navAvatar', 'adminAvatar'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.src = avatarSrc;
+      });
+
+      function showToast(msg, type = 'info') {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all max-w-[92vw] ';
+        if (type === 'success') el.className += 'bg-emerald-600 text-white';
+        else if (type === 'error') el.className += 'bg-rose-600 text-white';
+        else el.className += 'bg-slate-900 text-white';
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function normalizeCode(raw) {
+        return String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+      }
+
+      function randomSeg(len = 4) {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
+      }
+
+      function getOrCreateDeviceId() {
+        let id = store.get(KEYS.DEVICE_ID);
+        if (!id) {
+          id = 'DEV-' + randomSeg(6) + '-' + randomSeg(4);
+          store.set(KEYS.DEVICE_ID, id);
+        }
+        return id;
+      }
+
+      function getDeviceSummary() {
+        const ua = navigator.userAgent || '';
+        let os = '桌面浏览器';
+        if (/iPhone/i.test(ua)) os = 'iPhone';
+        else if (/iPad/i.test(ua)) os = 'iPad';
+        else if (/Android/i.test(ua)) os = 'Android 手机/平板';
+        else if (/Mac OS X/i.test(ua)) os = 'macOS';
+        else if (/Windows/i.test(ua)) os = 'Windows';
+        const isWeChat = /MicroMessenger/i.test(ua) ? ' (微信内置)' : '';
+        return `${os}${isWeChat}`;
+      }
+
+      function formatTime(iso) {
+        if (!iso) return '-';
+        try {
+          const d = new Date(iso);
+          const pad = (n) => String(n).padStart(2, '0');
+          return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        } catch {
+          return iso;
+        }
+      }
+
+      // Demo local DB helpers
+      function loadDemoCodes() {
+        const raw = store.get(KEYS.DEMO_CODES);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          } catch {}
+        }
+        const now = new Date().toISOString();
+        const seed = [
+          { code: 'JIA-OPT-1001', note: '演示学生A', studentName: '', status: 'unused', boundDeviceId: null, boundDeviceInfo: '', createdAt: now, boundAt: null },
+          { code: 'JIA-OPT-1002', note: '演示学生B', studentName: '', status: 'unused', boundDeviceId: null, boundDeviceInfo: '', createdAt: now, boundAt: null },
+          { code: 'JIA-OPT-1003', note: '演示学生C', studentName: '', status: 'unused', boundDeviceId: null, boundDeviceInfo: '', createdAt: now, boundAt: null },
+        ];
+        store.set(KEYS.DEMO_CODES, JSON.stringify(seed));
+        return seed;
+      }
+
+      function saveDemoCodes(list) {
+        store.set(KEYS.DEMO_CODES, JSON.stringify(list));
+      }
+
+      function loadProgress() {
+        try {
+          const raw = store.get(KEYS.PROGRESS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              progress = {
+                visited: parsed.visited || {},
+                mastered: parsed.mastered || {},
+                lastLabId: parsed.lastLabId || null,
+              };
+            }
+          }
+        } catch {}
+      }
+
+      function saveProgress() {
+        store.set(KEYS.PROGRESS, JSON.stringify(progress));
+      }
+
+      // Detect whether live server API is available
+      async function detectBackend() {
+        if (PORTAL_CONFIG && PORTAL_CONFIG.forceDemo) {
+          appMode = 'demo';
+          return;
+        }
+        if (!/^https?:$/i.test(window.location.protocol)) {
+          appMode = 'demo';
+          return;
+        }
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 1800);
+          const res = await fetch('/api/verify', { method: 'GET', signal: ctrl.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              appMode = 'cloud';
+              return;
+            }
+          }
+        } catch {}
+        appMode = 'demo';
+      }
+
+      // API abstraction (works identically in Cloud Mode and Demo Mode)
+      async function apiVerifyCode(code, studentName) {
+        const deviceId = getOrCreateDeviceId();
+        const deviceInfo = getDeviceSummary();
+        const cleanCode = normalizeCode(code);
+
+        if (appMode === 'cloud') {
+          const res = await fetch('/api/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: cleanCode, deviceId, deviceInfo, studentName }),
+          });
+          return await res.json();
+        }
+
+        // Demo mode local enforcement
+        const list = loadDemoCodes();
+        const record = list.find((item) => item.code === cleanCode);
+        if (!record) return { ok: false, error: '密码不存在，请核对是否输入有误（也可点击下方演示密码快速体验）' };
+        if (record.status === 'revoked') return { ok: false, error: '该密码已被老师停用，无法继续访问' };
+
+        const now = new Date().toISOString();
+        if (!record.boundDeviceId) {
+          record.boundDeviceId = deviceId;
+          record.boundDeviceInfo = `${deviceInfo} · ${deviceId.slice(-4)}`;
+          record.boundAt = now;
+          record.lastLoginAt = now;
+          record.status = 'bound';
+          if (studentName && !record.studentName) record.studentName = studentName;
+          saveDemoCodes(list);
+          return { ok: true, code: record.code, studentName: record.studentName || record.note || '', firstBind: true };
+        }
+        if (record.boundDeviceId === deviceId) {
+          record.lastLoginAt = now;
+          if (studentName && !record.studentName) record.studentName = studentName;
+          saveDemoCodes(list);
+          return { ok: true, code: record.code, studentName: record.studentName || record.note || '', firstBind: false };
+        }
+        return {
+          ok: false,
+          error: '该密码已被其他设备绑定使用（每个密码仅限一人使用）。如需更换设备，请联系贾老师在后台解绑重置。',
+          codeLocked: true,
+        };
+      }
+
+      async function apiAdmin(action, payload = {}) {
+        if (appMode === 'cloud') {
+          const headers = { 'Content-Type': 'application/json' };
+          if (adminToken) headers['Authorization'] = `Bearer ${adminToken}`;
+          const res = await fetch('/api/admin', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ action, ...payload }),
+          });
+          return await res.json();
+        }
+
+        // Demo mode local admin
+        if (action === 'login') {
+          if (String(payload.password || '').trim() !== 'jia2026') {
+            return { ok: false, error: '管理员密码错误（演示模式默认密码为 jia2026）' };
+          }
+          return { ok: true, token: 'demo-admin-token' };
+        }
+        const list = loadDemoCodes();
+        if (action === 'list') return { ok: true, codes: list };
+        if (action === 'generate') {
+          const count = Math.min(Math.max(parseInt(payload.count, 10) || 1, 1), 100);
+          const prefix = normalizeCode(payload.prefix || 'JIA-OPT') || 'JIA-OPT';
+          const noteLines = String(payload.notes || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          const existing = new Set(list.map((c) => c.code));
+          const created = [];
+          const now = new Date().toISOString();
+          for (let i = 0; i < count; i++) {
+            let code = '';
+            for (let t = 0; t < 20; t++) {
+              const cand = `${prefix}-${randomSeg(4)}`;
+              if (!existing.has(cand)) { code = cand; existing.add(cand); break; }
+            }
+            if (!code) continue;
+            const rec = {
+              code,
+              note: noteLines.length > 0 ? (noteLines[i] || noteLines[0]) : '',
+              studentName: '',
+              status: 'unused',
+              boundDeviceId: null,
+              boundDeviceInfo: '',
+              createdAt: now,
+              boundAt: null,
+            };
+            list.unshift(rec);
+            created.push(rec);
+          }
+          saveDemoCodes(list);
+          return { ok: true, created };
+        }
+        const code = normalizeCode(payload.code);
+        if (action === 'delete') {
+          const next = list.filter((c) => c.code !== code);
+          saveDemoCodes(next);
+          return { ok: true };
+        }
+        const rec = list.find((c) => c.code === code);
+        if (!rec) return { ok: false, error: '未找到该密码' };
+        if (action === 'reset') {
+          rec.boundDeviceId = null;
+          rec.boundDeviceInfo = '';
+          rec.boundAt = null;
+          rec.status = 'unused';
+        } else if (action === 'revoke') {
+          rec.status = 'revoked';
+        } else if (action === 'enable') {
+          rec.status = rec.boundDeviceId ? 'bound' : 'unused';
+        }
+        saveDemoCodes(list);
+        return { ok: true, record: rec };
+      }
+
+      // View Switching
+      function showView(name) {
+        document.getElementById('viewLogin').classList.toggle('hidden', name !== 'login');
+        document.getElementById('viewPortal').classList.toggle('hidden', name !== 'portal');
+        document.getElementById('viewAdmin').classList.toggle('hidden', name !== 'admin');
+        if (name === 'login') renderDemoHelper();
+      }
+
+      function renderDemoHelper() {
+        const isDemo = appMode === 'demo';
+        document.getElementById('modeBadge').classList.toggle('hidden', !isDemo);
+        document.getElementById('demoHelper').classList.toggle('hidden', !isDemo);
+        document.getElementById('adminDemoPwdHint').classList.toggle('hidden', !isDemo);
+        if (!isDemo) return;
+
+        const codes = loadDemoCodes().slice(0, 4);
+        const chipsEl = document.getElementById('demoCodeChips');
+        chipsEl.innerHTML = '';
+        codes.forEach((c) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const statusDot = c.status === 'bound' ? 'bg-blue-500' : c.status === 'revoked' ? 'bg-rose-400' : 'bg-emerald-500';
+          btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-mono border border-slate-200 transition';
+          btn.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${statusDot}"></span><span>${c.code}</span>`;
+          btn.addEventListener('click', () => {
+            document.getElementById('codeInput').value = c.code;
+            document.getElementById('loginError').classList.add('hidden');
+          });
+          chipsEl.appendChild(btn);
+        });
+        document.getElementById('deviceIdHint').textContent = `当前模拟设备编号：${getOrCreateDeviceId()}`;
+      }
+
+      // Portal Rendering
+      function renderHub() {
+        activeLabId = null;
+        isFocusMode = false;
+        document.getElementById('hubContent').classList.remove('hidden');
+        document.getElementById('labWorkspace').classList.add('hidden');
+        document.getElementById('labSubBar').classList.add('hidden');
+        document.getElementById('hubReturnBtn').classList.add('hidden');
+        document.getElementById('portalHeader').classList.remove('hidden');
+
+        const masteredCount = LABS.filter((l) => progress.mastered[l.id]).length;
+        document.getElementById('masteryPill').textContent = `已掌握 ${masteredCount} / ${LABS.length}`;
+        document.getElementById('hubProgressText').textContent = `${masteredCount} / ${LABS.length}`;
+        document.getElementById('hubProgressBar').style.width = `${Math.round((masteredCount / LABS.length) * 100)}%`;
+
+        const userLabel = session && session.studentName ? `${session.studentName} · ${session.code}` : (session ? session.code : '');
+        document.getElementById('activeUserBadge').textContent = userLabel;
+
+        const nextLab = LABS.find((l) => l.id === progress.lastLabId) || LABS.find((l) => !progress.mastered[l.id]) || LABS[0];
+        const contBtn = document.getElementById('continueLastBtn');
+        contBtn.textContent = progress.lastLabId ? `继续学习：${nextLab.shortTitle}` : `开始第 01 讲：光现象辨析`;
+        contBtn.onclick = () => openLab(nextLab.id);
+
+        const grid = document.getElementById('labCardsGrid');
+        grid.innerHTML = '';
+        LABS.forEach((lab) => {
+          const isMastered = Boolean(progress.mastered[lab.id]);
+          const isVisited = Boolean(progress.visited[lab.id]);
+          let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">未开始</span>';
+          if (isMastered) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 已掌握</span>';
+          else if (isVisited) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">学习中</span>';
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'group text-left bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md p-5 transition flex flex-col justify-between gap-4';
+          card.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-xl bg-slate-900 group-hover:bg-blue-600 text-white text-xs font-bold flex items-center justify-center transition">${lab.num}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${lab.tagStyle}">${lab.tag}</span>
+                </div>
+                ${statusBadge}
+              </div>
+              <div>
+                <h4 class="text-base font-bold text-slate-900 group-hover:text-blue-700 transition">${lab.title}</h4>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${lab.desc}</p>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-600 group-hover:text-blue-700">
+              <span>进入互动实验室</span>
+              <span class="group-hover:translate-x-1 transition-transform">→</span>
+            </div>
+          `;
+          card.addEventListener('click', () => openLab(lab.id));
+          grid.appendChild(card);
+        });
+      }
+
+      function decodeEmbeddedLab(b64) {
+        const binStr = atob(b64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const html = new TextDecoder('utf-8').decode(bytes);
+        return html.split('__JIA_AVATAR__').join(avatarSrc);
+      }
+
+      function renderLabSubBar() {
+        const pillsEl = document.getElementById('labQuickPills');
+        pillsEl.innerHTML = '';
+        LABS.forEach((lab) => {
+          const active = lab.id === activeLabId;
+          const mastered = Boolean(progress.mastered[lab.id]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white shadow-sm whitespace-nowrap transition'
+            : 'px-3 py-1 rounded-lg text-xs font-medium bg-white hover:bg-slate-200/70 text-slate-700 border border-slate-200 whitespace-nowrap transition';
+          btn.textContent = (mastered ? '✓ ' : '') + lab.shortTitle;
+          btn.addEventListener('click', () => openLab(lab.id));
+          pillsEl.appendChild(btn);
+        });
+
+        const toggleBtn = document.getElementById('toggleMasteredBtn');
+        const isMastered = Boolean(progress.mastered[activeLabId]);
+        toggleBtn.textContent = isMastered ? '✓ 已掌握' : '标记已掌握';
+        toggleBtn.className = isMastered
+          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-emerald-300 bg-emerald-50 text-emerald-700 whitespace-nowrap transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 whitespace-nowrap transition';
+
+        const masteredCount = LABS.filter((l) => progress.mastered[l.id]).length;
+        document.getElementById('masteryPill').textContent = `已掌握 ${masteredCount} / ${LABS.length}`;
+      }
+
+      function openLab(labId) {
+        const lab = LABS.find((l) => l.id === labId);
+        if (!lab) return;
+        activeLabId = lab.id;
+        progress.visited[lab.id] = true;
+        progress.lastLabId = lab.id;
+        saveProgress();
+
+        document.getElementById('hubContent').classList.add('hidden');
+        document.getElementById('labWorkspace').classList.remove('hidden');
+        document.getElementById('labSubBar').classList.remove('hidden');
+        document.getElementById('hubReturnBtn').classList.remove('hidden');
+        document.getElementById('focusLabTitle').textContent = lab.title;
+
+        renderLabSubBar();
+
+        const iframe = document.getElementById('labIframe');
+        if (PORTAL_CONFIG && PORTAL_CONFIG.embeddedLabs && PORTAL_CONFIG.embeddedLabs[lab.id]) {
+          iframe.removeAttribute('src');
+          iframe.srcdoc = decodeEmbeddedLab(PORTAL_CONFIG.embeddedLabs[lab.id]);
+        } else {
+          iframe.removeAttribute('srcdoc');
+          iframe.src = lab.path;
+        }
+      }
+
+      function setFocusMode(enabled) {
+        isFocusMode = enabled;
+        document.getElementById('portalHeader').classList.toggle('hidden', enabled);
+        document.getElementById('focusExitBar').classList.toggle('hidden', !enabled);
+        const iframe = document.getElementById('labIframe');
+        iframe.className = enabled ? 'lab-frame-full' : 'lab-frame';
+      }
+
+      // Copy text helper with fallback
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      // Admin Rendering
+      async function refreshAdminCodes() {
+        const res = await apiAdmin('list');
+        if (!res.ok) {
+          showToast(res.error || '加载密码列表失败', 'error');
+          if (res.error && res.error.includes('过期')) {
+            adminToken = '';
+            document.getElementById('adminAuthBox').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+          }
+          return;
+        }
+        adminCodes = res.codes || [];
+        renderAdminTable();
+      }
+
+      function renderAdminTable() {
+        const total = adminCodes.length;
+        const unused = adminCodes.filter((c) => c.status === 'unused').length;
+        const bound = adminCodes.filter((c) => c.status === 'bound').length;
+        const revoked = adminCodes.filter((c) => c.status === 'revoked').length;
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statUnused').textContent = unused;
+        document.getElementById('statBound').textContent = bound;
+        document.getElementById('statRevoked').textContent = revoked;
+
+        const q = (document.getElementById('adminSearch').value || '').trim().toLowerCase();
+        const filtered = adminCodes.filter((c) => {
+          if (adminFilter !== 'all' && c.status !== adminFilter) return false;
+          if (!q) return true;
+          return (
+            (c.code || '').toLowerCase().includes(q) ||
+            (c.note || '').toLowerCase().includes(q) ||
+            (c.studentName || '').toLowerCase().includes(q)
+          );
+        });
+
+        const tbody = document.getElementById('codesTableBody');
+        tbody.innerHTML = '';
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-slate-400">暂无符合条件的密码记录</td></tr>';
+          return;
+        }
+
+        filtered.forEach((item) => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80 transition';
+
+          let statusHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">未使用</span>';
+          if (item.status === 'bound') statusHtml = '<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold">已绑定</span>';
+          if (item.status === 'revoked') statusHtml = '<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">已停用</span>';
+
+          const who = [item.note, item.studentName && item.studentName !== item.note ? `(${item.studentName})` : ''].filter(Boolean).join(' ') || '<span class="text-slate-400">-</span>';
+          const bindInfo = item.boundAt
+            ? `<div class="text-slate-700">${item.boundDeviceInfo || '已绑定设备'}</div><div class="text-[11px] text-slate-400">${formatTime(item.boundAt)}</div>`
+            : `<span class="text-slate-400">待首次使用</span>`;
+
+          const isPendingDel = pendingDeleteCode === item.code;
+
+          tr.innerHTML = `
+            <td class="py-3 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">${item.code}</td>
+            <td class="py-3 px-4 text-slate-700">${who}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${statusHtml}</td>
+            <td class="py-3 px-4">${bindInfo}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button data-act="copy" data-code="${item.code}" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold transition">复制文案</button>
+              ${item.status === 'bound' ? `<button data-act="reset" data-code="${item.code}" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 font-semibold transition">解绑重置</button>` : ''}
+              ${item.status === 'revoked'
+                ? `<button data-act="enable" data-code="${item.code}" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold transition">启用</button>`
+                : `<button data-act="revoke" data-code="${item.code}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition">停用</button>`}
+              <button data-act="delete" data-code="${item.code}" class="px-2.5 py-1 rounded-lg ${isPendingDel ? 'bg-rose-600 text-white font-semibold' : 'text-rose-600 hover:bg-rose-50'} transition">${isPendingDel ? '确认删除' : '删除'}</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Event Listeners
+      document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('codeInput').value;
+        const studentName = document.getElementById('studentNameInput').value.trim();
+        const errBox = document.getElementById('loginError');
+        const btn = document.getElementById('loginSubmitBtn');
+
+        errBox.classList.add('hidden');
+        if (!normalizeCode(code)) {
+          errBox.textContent = '请输入贾老师发给你的专属学习密码。';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '正在验证密码...';
+        try {
+          const res = await apiVerifyCode(code, studentName);
+          if (!res.ok) {
+            errBox.textContent = res.error || '验证失败，请重试';
+            errBox.classList.remove('hidden');
+          } else {
+            session = { code: res.code, studentName: res.studentName || studentName || '' };
+            store.set(KEYS.SESSION, JSON.stringify(session));
+            showToast(res.firstBind ? '密码验证成功，已自动绑定当前设备！' : '欢迎回来，已通过设备校验！', 'success');
+            showView('portal');
+            renderHub();
+          }
+        } catch {
+          errBox.textContent = '网络连接异常，请稍后重试。';
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '验证密码并进入实验室';
+        }
+      });
+
+      document.getElementById('simulateNewDeviceBtn').addEventListener('click', () => {
+        const newId = 'DEV-' + randomSeg(6) + '-' + randomSeg(4);
+        store.set(KEYS.DEVICE_ID, newId);
+        store.remove(KEYS.SESSION);
+        renderDemoHelper();
+        showToast('已切换为新设备身份！现在输入已用过的密码将触发拦截', 'info');
+      });
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => renderHub());
+      document.getElementById('hubReturnBtn').addEventListener('click', () => renderHub());
+      document.getElementById('toggleMasteredBtn').addEventListener('click', () => {
+        if (!activeLabId) return;
+        progress.mastered[activeLabId] = !progress.mastered[activeLabId];
+        saveProgress();
+        renderLabSubBar();
+        showToast(progress.mastered[activeLabId] ? '已标记本专题为「已掌握」' : '已取消掌握标记', 'success');
+      });
+      document.getElementById('toggleFocusBtn').addEventListener('click', () => setFocusMode(true));
+      document.getElementById('exitFocusBtn').addEventListener('click', () => setFocusMode(false));
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        session = null;
+        store.remove(KEYS.SESSION);
+        document.getElementById('labIframe').removeAttribute('src');
+        document.getElementById('labIframe').removeAttribute('srcdoc');
+        showView('login');
+      });
+
+      // Admin Events
+      document.getElementById('openAdminFromLoginBtn').addEventListener('click', () => {
+        showView('admin');
+        if (adminToken) {
+          document.getElementById('adminAuthBox').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+          refreshAdminCodes();
+        } else {
+          document.getElementById('adminAuthBox').classList.remove('hidden');
+          document.getElementById('adminDashboard').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('closeAdminBtn').addEventListener('click', () => {
+        showView('login');
+      });
+
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pwd = document.getElementById('adminPwdInput').value;
+        const errEl = document.getElementById('adminLoginError');
+        errEl.classList.add('hidden');
+        const res = await apiAdmin('login', { password: pwd });
+        if (!res.ok) {
+          errEl.textContent = res.error || '密码错误';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        adminToken = res.token;
+        document.getElementById('adminPwdInput').value = '';
+        document.getElementById('adminAuthBox').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        showToast('管理员登录成功', 'success');
+        refreshAdminCodes();
+      });
+
+      document.getElementById('generateBtn').addEventListener('click', async () => {
+        const count = document.getElementById('genCount').value;
+        const prefix = document.getElementById('genPrefix').value;
+        const notes = document.getElementById('genNotes').value;
+        const res = await apiAdmin('generate', { count, prefix, notes });
+        if (!res.ok) {
+          showToast(res.error || '生成失败', 'error');
+          return;
+        }
+        document.getElementById('genNotes').value = '';
+        showToast(`成功生成 ${(res.created || []).length} 个单人专属密码！`, 'success');
+        refreshAdminCodes();
+      });
+
+      document.getElementById('filterTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-tab');
+        if (!btn) return;
+        adminFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach((b) => {
+          const active = b.dataset.filter === adminFilter;
+          b.className = active
+            ? 'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white'
+            : 'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        });
+        renderAdminTable();
+      });
+
+      document.getElementById('adminSearch').addEventListener('input', () => renderAdminTable());
+
+      document.getElementById('codesTableBody').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        const code = btn.dataset.code;
+
+        if (act === 'copy') {
+          const siteUrl = /^https?:$/i.test(window.location.protocol) ? window.location.origin + window.location.pathname : '【部署后的网站链接】';
+          const item = adminCodes.find((c) => c.code === code);
+          const greeting = item && item.note ? `${item.note}同学你好！\n` : '';
+          const msg = `${greeting}【沪上物理贾老师 · 初中光学期末互动实验室】\n打开链接：${siteUrl}\n你的专属密码：${code}\n（温馨提示：每个密码仅限本人单设备使用，请勿转发他人）`;
+          const ok = await copyText(msg);
+          showToast(ok ? `已复制 ${code} 的微信发送文案！` : '复制失败，请手动复制密码', ok ? 'success' : 'error');
+          return;
+        }
+
+        if (act === 'delete') {
+          if (pendingDeleteCode !== code) {
+            pendingDeleteCode = code;
+            renderAdminTable();
+            return;
+          }
+          pendingDeleteCode = null;
+        } else {
+          pendingDeleteCode = null;
+        }
+
+        const res = await apiAdmin(act, { code });
+        if (!res.ok) {
+          showToast(res.error || '操作失败', 'error');
+          return;
+        }
+        const labelMap = { reset: '已解绑重置，学生可重新绑定设备', revoke: '已停用该密码', enable: '已重新启用该密码', delete: '已删除该密码' };
+        showToast(labelMap[act] || '操作成功', 'success');
+        refreshAdminCodes();
+      });
+
+      document.getElementById('exportCodesBtn').addEventListener('click', () => {
+        const unused = adminCodes.filter((c) => c.status === 'unused');
+        if (unused.length === 0) {
+          showToast('当前没有未使用的密码可导出', 'error');
+          return;
+        }
+        const siteUrl = /^https?:$/i.test(window.location.protocol) ? window.location.origin + window.location.pathname : '【部署后的网站链接】';
+        const lines = [
+          '沪上物理贾老师 · 初中光学期末互动实验室 — 单人专属密码清单',
+          `网站链接：${siteUrl}`,
+          '==================================================',
+          ...unused.map((c, i) => `${i + 1}. 密码：${c.code}${c.note ? '  | 备注：' + c.note : ''}`),
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `光学期末练习-单人密码清单-${unused.length}个.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`已导出 ${unused.length} 个可用密码`, 'success');
+      });
+
+      // Boot
+      async function init() {
+        loadProgress();
+        await detectBackend();
+        document.getElementById('adminModeLabel').textContent =
+          appMode === 'cloud' ? '云端模式 · 跨设备单人锁定已开启' : '本地演示模式 · 部署后自动开启云端跨设备锁定';
+
+        // Try restoring valid session automatically
+        const savedRaw = store.get(KEYS.SESSION);
+        if (savedRaw) {
+          try {
+            const saved = JSON.parse(savedRaw);
+            if (saved && saved.code) {
+              const check = await apiVerifyCode(saved.code, saved.studentName || '');
+              if (check.ok) {
+                session = { code: check.code, studentName: check.studentName || saved.studentName || '' };
+                showView('portal');
+                renderHub();
+                return;
+              } else {
+                store.remove(KEYS.SESSION);
+              }
+            }
+          } catch {
+            store.remove(KEYS.SESSION);
+          }
+        }
+        showView('login');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
