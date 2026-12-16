@@ -1,0 +1,10 @@
+name = "jia-optics-lab"
+pages_build_output_dir = "public"
+compatibility_date = "2026-01-01"
+
+# 部署时在 Cloudflare Pages 控制台 -> 设置 -> 函数 -> KV 命名空间绑定 中
+# 将变量名设置为 CODES_KV 并绑定你新建的 KV 命名空间。
+# 如使用 wrangler 本地调试，可取消下面注释并填入你的 KV id：
+# [[kv_namespaces]]
+# binding = "CODES_KV"
+# id = "YOUR_KV_NAMESPACE_ID"
